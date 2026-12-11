@@ -155,7 +155,7 @@ Under 300 lines is the ceiling. Over 500 and you are fighting your own config.
 
 ## 10. Project context
 
-**Sinek2026** a game where we control a swarm of flies to solve puzzles and explore a bunker.
+**Sinek2027** a game where we control a swarm of flies to solve puzzles and explore a bunker.
 
 ### Stack
 - Unity **6000.7.0f1**, **URP** 17.7 (switched from HDRP on 2026-12-11). HDRP 17.7 is still installed because only DEMO is converted; see `Docs/URP_Migration.md`

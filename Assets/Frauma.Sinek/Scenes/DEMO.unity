@@ -6659,12 +6659,16 @@ PrefabInstance:
       value: 90.16507
       objectReference: {fileID: 0}
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
+      propertyPath: m_ShapeRadius
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_InnerSpotAngle
       value: 58.757763
       objectReference: {fileID: 0}
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_Shadows.m_Type
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_ColorTemperature
@@ -33503,7 +33507,7 @@ Transform:
   m_GameObject: {fileID: 1403433968}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.38268277, z: -0, w: 0.92387986}
-  m_LocalPosition: {x: 3.77, y: 0.182, z: -3.33}
+  m_LocalPosition: {x: 3.77, y: 1.196, z: -3.33}
   m_LocalScale: {x: 50, y: 1, z: 35.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -33522,7 +33526,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Frauma.Core.Runtime::Frauma.Core.FakeFog
   color: {r: 0.34940872, g: 0.3220868, b: 0.33839166, a: 1}
-  density: 0.58823526
+  density: 0.148
 --- !u!1001 &1405234549
 PrefabInstance:
   m_ObjectHideFlags: 0

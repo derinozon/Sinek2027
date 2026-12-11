@@ -9,6 +9,9 @@ namespace Frauma.Core {
 		private static readonly int ColorId = Shader.PropertyToID("_FakeFogColor");
 		private static readonly int DensityId = Shader.PropertyToID("_FakeFogDensity");
 		private static readonly int ProbeBlendId = Shader.PropertyToID("_FakeFogProbeBlend");
+		private static readonly int LightingId = Shader.PropertyToID("_FakeFogLighting");
+		private static readonly int ObjectToWorldId = Shader.PropertyToID("_FakeFogObjectToWorld");
+		private static readonly Vector3Int LightingSize = new Vector3Int(32, 16, 32);
 
 		private static readonly Vector3[] Corners = {
 			new Vector3(-0.5f, -0.5f, -0.5f), new Vector3(0.5f, -0.5f, -0.5f),
@@ -32,6 +35,9 @@ namespace Frauma.Core {
 		private Material material;
 		private Mesh mesh;
 		private MaterialPropertyBlock properties;
+		private ComputeShader lightingShader;
+		private int lightingKernel;
+		private RenderTexture lighting;
 
 		void OnEnable() {
 			material = new Material(Shader.Find("Frauma/Core/FakeFog")) { hideFlags = HideFlags.DontSave };
@@ -40,6 +46,16 @@ namespace Frauma.Core {
 			mesh.SetTriangles(Faces, 0);
 			mesh.RecalculateBounds();
 			properties = new MaterialPropertyBlock();
+			lightingShader = Resources.Load<ComputeShader>("FakeFogLighting");
+			lightingKernel = lightingShader.FindKernel("Fill");
+			lighting = new RenderTexture(LightingSize.x, LightingSize.y, 0, RenderTextureFormat.ARGBHalf) {
+				name = "Fake Fog Lighting",
+				hideFlags = HideFlags.DontSave,
+				dimension = TextureDimension.Tex3D,
+				volumeDepth = LightingSize.z,
+				enableRandomWrite = true
+			};
+			lighting.Create();
 			RenderPipelineManager.beginCameraRendering += Draw;
 		}
 
@@ -48,13 +64,16 @@ namespace Frauma.Core {
 			if (Application.isPlaying) {
 				Destroy(material);
 				Destroy(mesh);
+				Destroy(lighting);
 			}
 			else {
 				DestroyImmediate(material);
 				DestroyImmediate(mesh);
+				DestroyImmediate(lighting);
 			}
 			material = null;
 			mesh = null;
+			lighting = null;
 		}
 
 		void Draw(ScriptableRenderContext context, Camera camera) {
@@ -71,6 +90,17 @@ namespace Frauma.Core {
 			properties.SetVector(ColorId, color.linear);
 			properties.SetFloat(DensityId, density);
 			properties.SetFloat(ProbeBlendId, probeBlend);
+			properties.SetTexture(LightingId, lighting);
+			if (probeBlend > 0f) {
+				CommandBuffer cmd = CommandBufferPool.Get("Fake Fog Lighting");
+				cmd.SetComputeTextureParam(lightingShader, lightingKernel, LightingId, lighting);
+				cmd.SetComputeMatrixParam(lightingShader, ObjectToWorldId, matrix);
+				cmd.SetComputeVectorParam(lightingShader, ColorId, color.linear);
+				cmd.SetComputeFloatParam(lightingShader, ProbeBlendId, probeBlend);
+				cmd.DispatchCompute(lightingShader, lightingKernel, LightingSize.x / 4, LightingSize.y / 4, LightingSize.z / 4);
+				context.ExecuteCommandBuffer(cmd);
+				CommandBufferPool.Release(cmd);
+			}
 			RenderParams renderParams = new RenderParams(material) {
 				camera = camera,
 				layer = gameObject.layer,
@@ -79,7 +109,7 @@ namespace Frauma.Core {
 				shadowCastingMode = ShadowCastingMode.Off,
 				receiveShadows = false,
 				motionVectorMode = MotionVectorGenerationMode.ForceNoMotion,
-				lightProbeUsage = LightProbeUsage.BlendProbes,
+				lightProbeUsage = LightProbeUsage.Off,
 				reflectionProbeUsage = ReflectionProbeUsage.Off,
 				renderingLayerMask = 0xFFFFFFFF,
 #if UNITY_EDITOR

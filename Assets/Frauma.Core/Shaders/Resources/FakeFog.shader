@@ -15,14 +15,9 @@ Shader "Frauma/Core/FakeFog" {
 			#pragma vertex Vert
 			#pragma fragment Frag
 			#pragma target 4.5
-			#pragma multi_compile _ PROBE_VOLUMES_L1 PROBE_VOLUMES_L2
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
-			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/AmbientProbe.hlsl"
-			#if defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2)
-			#include "Packages/com.unity.render-pipelines.core/Runtime/Lighting/ProbeVolume/ProbeVolume.hlsl"
-			#endif
 
 			#define PROBE_STEPS 16
 
@@ -32,15 +27,7 @@ Shader "Frauma/Core/FakeFog" {
 				float _FakeFogProbeBlend;
 			CBUFFER_END
 
-			float3 SampleProbeLighting(float3 positionWS, float2 positionSS) {
-			#if defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2)
-				float3 lighting;
-				EvaluateAdaptiveProbeVolume(positionWS, positionSS, lighting);
-				return lighting;
-			#else
-				return EvaluateAmbientProbe(0);
-			#endif
-			}
+			TEXTURE3D(_FakeFogLighting);
 
 			struct Attributes {
 				float3 positionOS : POSITION;
@@ -85,9 +72,9 @@ Shader "Frauma/Core/FakeFog" {
 					float3 radiance = 0.0;
 					float transmittance = 1.0;
 					for (int i = 0; i < PROBE_STEPS; i++) {
-						float height = originOS.y + t * directionOS.y + 0.5;
-						float stepTransmittance = exp(-_FakeFogDensity * stepLength * saturate(1.0 - height));
-						float3 lighting = lerp(_FakeFogColor.rgb, SampleProbeLighting(origin + direction * t, input.positionCS.xy), _FakeFogProbeBlend);
+						float3 uvw = originOS + t * directionOS + 0.5;
+						float stepTransmittance = exp(-_FakeFogDensity * stepLength * saturate(1.0 - uvw.y));
+						float3 lighting = SAMPLE_TEXTURE3D_LOD(_FakeFogLighting, sampler_LinearClamp, uvw, 0).rgb;
 						radiance += transmittance * (1.0 - stepTransmittance) * lighting;
 						transmittance *= stepTransmittance;
 						t += stepLength;

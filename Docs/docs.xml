@@ -843,11 +843,21 @@
     toward the L0 (average) lighting of the Adaptive Probe Volume where the fog is, which is what a
     white surface lit by the probes would look like. The colour now changes along the ray, so this path
     gives up the closed form and marches <c>PROBE_STEPS</c> (16) steps between the clipped ends,
-    sampling the APV and the height density at each, offset per pixel by interleaved gradient noise to
-    break up banding. That is 16 APV lookups per covered pixel, which matters for a box that fills the
-    screen. Outside the volume, or with APV off, the APV code falls back to the ambient probe, which is
-    why the draw uses <c>LightProbeUsage.BlendProbes</c>. With <c>probeBlend</c> at 0 the shader takes
-    the analytic path above and the result is unchanged.</para>
+    sampling the colour and the height density at each, offset per pixel by interleaved gradient noise
+    to break up banding. With <c>probeBlend</c> at 0 the shader takes the analytic path above and the
+    result is unchanged.</para>
+
+    <para><b>Lighting texture.</b> An APV lookup is several dependent buffer reads plus a 3D texture
+    read, far too much to do 16 times per pixel in a box that fills the screen. Instead the
+    <c>FakeFogLighting</c> compute shader fills a 32×16×32 half-float 3D texture spanning the box with
+    the already blended colour, one APV lookup per texel, and the fog shader samples that texture
+    trilinearly. The probes only hold low-frequency lighting, so the coarse grid loses nothing visible.
+    The fill is queued into each camera's context in <c>beginCameraRendering</c>, before URP binds this
+    frame's APV data, so it reads the APV as the previous camera left it bound. Refilling every camera
+    keeps it right through cell streaming, rebakes, moving the box and inspector edits, at 16k lookups
+    a fill. On the very first frame rendered nothing is bound yet, so the fog can be wrong for that one frame. Texels outside
+    the volume, and every texel when APV is off, take <c>color</c>. Sky occlusion is not added, since
+    the ambient probe is per-draw data a compute shader does not get.</para>
 
     <para><b>Setup.</b> The material and mesh are created in <c>OnEnable</c> as
     <c>HideFlags.DontSave</c>, so there is nothing to assign and nothing is written into the scene. The

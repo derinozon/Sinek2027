@@ -157,7 +157,7 @@ Material:
     - _CoatMask: 0
     - _ColorMask: 15
     - _ConservativeDepthOffsetEnable: 0
-    - _Cull: 2
+    - _Cull: 0
     - _CullMode: 0
     - _CullModeForward: 0
     - _Cutoff: 0.5

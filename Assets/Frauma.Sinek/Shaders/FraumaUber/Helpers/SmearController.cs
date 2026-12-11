@@ -1,9 +1,14 @@
 using UnityEngine;
 
 namespace Frauma.Sinek {
+	/// <include file='Docs/docs.xml' path='docs/member[@name="SmearController"]/*'/>
 	public class SmearController : MonoBehaviour {
-		private Vector3 _prevPosition;
+		[SerializeField] private float trailTime = 0.1f;
+		[SerializeField] private float smoothing = 15f;
+
 		private Material _materialInstance;
+		private Rigidbody body;
+		private Vector3 smoothedVelocity;
 
 		private static readonly int PositionID = Shader.PropertyToID("_Position");
 		private static readonly int PrevPositionID = Shader.PropertyToID("_Previous_Position");
@@ -16,18 +21,19 @@ namespace Frauma.Sinek {
 				return;
 			}
 
-			_prevPosition = transform.position;
-			// TEMP motion-blur test: re-enable the pass Sinek_MAT disables, on this fly's instance only.
-			_materialInstance.SetShaderPassEnabled("MotionVectors", true);
+			body = GetComponentInParent<Rigidbody>();
+			if (body == null)
+				Debug.LogWarning($"[SmearController] No Rigidbody found on {gameObject.name} or its parents", this);
 		}
 
 		void LateUpdate() {
-			if (_materialInstance == null) return;
+			if (_materialInstance == null || body == null) return;
 
-			_materialInstance.SetVector(PositionID, transform.position);
-			_materialInstance.SetVector(PrevPositionID, _prevPosition);
+			smoothedVelocity = Vector3.Lerp(smoothedVelocity, body.linearVelocity, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
 
-			_prevPosition = transform.position;
+			Vector3 position = transform.position;
+			_materialInstance.SetVector(PositionID, position);
+			_materialInstance.SetVector(PrevPositionID, position - smoothedVelocity * trailTime);
 		}
 
 		void OnDestroy() {

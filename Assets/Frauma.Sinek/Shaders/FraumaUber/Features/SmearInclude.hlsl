@@ -150,7 +150,7 @@ void Smear(
     out float3 Offset)
 {
     float3 velocityWS = Position - PrevPosition;
-    float3 velocityOS = TransformWorldToObjectDir(velocityWS);
+    float3 velocityOS = TransformWorldToObjectDir(velocityWS, false);
 
     float speed = length(velocityOS);
 

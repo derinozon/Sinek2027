@@ -8,6 +8,7 @@ namespace Frauma.Core {
 	public class FakeFog : MonoBehaviour {
 		private static readonly int ColorId = Shader.PropertyToID("_FakeFogColor");
 		private static readonly int DensityId = Shader.PropertyToID("_FakeFogDensity");
+		private static readonly int ProbeBlendId = Shader.PropertyToID("_FakeFogProbeBlend");
 
 		private static readonly Vector3[] Corners = {
 			new Vector3(-0.5f, -0.5f, -0.5f), new Vector3(0.5f, -0.5f, -0.5f),
@@ -26,6 +27,7 @@ namespace Frauma.Core {
 
 		public Color color = new Color(0.6f, 0.6f, 0.65f);
 		[Range(0f, 1f)] public float density = 0.2f;
+		[Range(0f, 1f)] public float probeBlend;
 
 		private Material material;
 		private Mesh mesh;
@@ -68,6 +70,7 @@ namespace Frauma.Core {
 
 			properties.SetVector(ColorId, color.linear);
 			properties.SetFloat(DensityId, density);
+			properties.SetFloat(ProbeBlendId, probeBlend);
 			RenderParams renderParams = new RenderParams(material) {
 				camera = camera,
 				layer = gameObject.layer,
@@ -76,7 +79,7 @@ namespace Frauma.Core {
 				shadowCastingMode = ShadowCastingMode.Off,
 				receiveShadows = false,
 				motionVectorMode = MotionVectorGenerationMode.ForceNoMotion,
-				lightProbeUsage = LightProbeUsage.Off,
+				lightProbeUsage = LightProbeUsage.BlendProbes,
 				reflectionProbeUsage = ReflectionProbeUsage.Off,
 				renderingLayerMask = 0xFFFFFFFF,
 #if UNITY_EDITOR

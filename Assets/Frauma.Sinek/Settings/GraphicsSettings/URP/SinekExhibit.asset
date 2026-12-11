@@ -1,5 +1,26 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3232574447188655987
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03be459180a06974d8583254adb17471, type: 3}
+  m_Name: STPOptions
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::STPOptions
+  m_UpscalerId: unity.stp
+  m_InjectionPoint: 0
+  m_ResolutionMode: 0
+  m_EnableReactiveMaskPass: 0
+  m_ReactiveMaskUseComponentMax: 0
+  m_ReactiveMaskScale: 1
+  m_ApplyReactiveMaskThreshold: 0
+  m_ReactiveMaskThreshold: 0.2
+  m_ReactiveMaskBinaryValue: 1
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35,7 +56,8 @@ MonoBehaviour:
     upscalerName: Spatial-Temporal Post-Processing
   - upscalerId: unity.auto
     upscalerName: Auto (Bilinear or Nearest-Neighbor)
-  m_UpscalerOptions: []
+  m_UpscalerOptions:
+  - {fileID: -3232574447188655987}
   m_FsrOverrideSharpness: 0
   m_FsrSharpness: 0.92
   m_EnableLODCrossFade: 1

@@ -266,7 +266,7 @@ Material:
     - _LinkDetailsWithBase: 1
     - _MaterialID: 1
     - _MaterialTypeMask: 2
-    - _MaxSmear: 0.013
+    - _MaxSmear: 0.016
     - _Metallic: 0
     - _MetallicRemapMax: 1
     - _MetallicRemapMin: 0

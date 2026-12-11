@@ -820,7 +820,8 @@
     <summary>
     An unlit ground fog filling this Transform's unit box (size it with the scale), densest at the
     bottom face and thinning linearly to nothing at the top face, drawn with the
-    <c>Frauma/Core/FakeFog</c> shader. Not affected by lights.
+    <c>Frauma/Core/FakeFog</c> shader. Not affected by realtime lights; <c>probeBlend</c> takes its
+    colour from the baked Adaptive Probe Volume instead.
     </summary>
     <remarks>
     <para><b>Shader.</b> Same approach as <see cref="FakeVolumetric"/>: the box is drawn back faces
@@ -837,6 +838,16 @@
     lit Local Volumetric Fog: fog albedo times the mean of the old lightmaps times the old camera
     exposure. Tune it by eye. The side faces are hard edges: the fog does not fade toward
     them. A negative scale flips the box inside out and draws nothing useful.</para>
+
+    <para><b>Probe colour.</b> Above zero, <c>probeBlend</c> lerps the fog's colour from <c>color</c>
+    toward the L0 (average) lighting of the Adaptive Probe Volume where the fog is, which is what a
+    white surface lit by the probes would look like. The colour now changes along the ray, so this path
+    gives up the closed form and marches <c>PROBE_STEPS</c> (16) steps between the clipped ends,
+    sampling the APV and the height density at each, offset per pixel by interleaved gradient noise to
+    break up banding. That is 16 APV lookups per covered pixel, which matters for a box that fills the
+    screen. Outside the volume, or with APV off, the APV code falls back to the ambient probe, which is
+    why the draw uses <c>LightProbeUsage.BlendProbes</c>. With <c>probeBlend</c> at 0 the shader takes
+    the analytic path above and the result is unchanged.</para>
 
     <para><b>Setup.</b> The material and mesh are created in <c>OnEnable</c> as
     <c>HideFlags.DontSave</c>, so there is nothing to assign and nothing is written into the scene. The
@@ -1234,6 +1245,23 @@
     a saved mode that no longer exists falls back to "Off".</para>
     <para>The render scale is written to the pipeline asset itself, so changing the setting in Play
     mode in the Editor changes the asset on disk.</para>
+    </remarks>
+  </member>
+
+  <member name="SmearController">
+    <summary>
+    Drives the FraumaUnlit smear on this renderer from the parent Rigidbody's velocity. Writes
+    <c>_Position</c> and <c>_Previous_Position</c> on a per-renderer material instance each LateUpdate.
+    </summary>
+    <remarks>
+    <para>The velocity is smoothed exponentially (<c>smoothing</c>, per second) and
+    <c>_Previous_Position</c> is set <c>trailTime</c> seconds of travel behind the current position.
+    The shader turns that gap into the tail, so tail length grows with speed and is capped by the
+    material's <c>_MaxSmear</c> (object-space units).</para>
+    <para>It uses velocity rather than the per-frame position change because the fly Rigidbody is not
+    interpolated: its transform only moves on 50 Hz physics steps, so above 50 fps most frames read
+    zero movement and the tail flickered on and off.</para>
+    <para>Needs a Rigidbody on this object or a parent; without one it does nothing.</para>
     </remarks>
   </member>
 

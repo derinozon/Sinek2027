@@ -1,4 +1,4 @@
-Shader "Frauma/Core/FakeFog" {
+Shader "Frauma/Lux/FakeFog" {
 	SubShader {
 		Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent" "RenderType" = "Transparent" }
 

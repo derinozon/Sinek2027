@@ -212,8 +212,8 @@ foreach (var m in materials) {
 		decal++;
 	}
 	else if (AssetDatabase.GetAssetPath(m.shader).EndsWith(".shadergraph")) {
-		bool isLit = shaderName == "FRAUMA/FraumaLit" || shaderName == "Shader Graphs/DissolveShader" || shaderName == "Shader Graphs/BulbShader";
-		bool isUnlit = shaderName == "FRAUMA/FraumaUnlit" || shaderName == "Shader Graphs/GameplayCursor";
+		bool isLit = shaderName == "Frauma/FraumaLit" || shaderName == "Shader Graphs/DissolveShader" || shaderName == "Shader Graphs/BulbShader";
+		bool isUnlit = shaderName == "Frauma/FraumaUnlit" || shaderName == "Shader Graphs/GameplayCursor";
 		bool hdSurface = m.HasProperty("_SurfaceType");
 		float surface = hdSurface ? m.GetFloat("_SurfaceType") : 0f, blend = m.HasProperty("_BlendMode") ? m.GetFloat("_BlendMode") : 0f;
 		bool clip = m.HasProperty("_AlphaCutoffEnable") && m.GetFloat("_AlphaCutoffEnable") == 1f;

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace Frauma.Core {
+namespace Frauma.Lux {
 	public enum FakeVolumetricSamples {
 		[InspectorName("8")] Eight = 8,
 		[InspectorName("16")] Sixteen = 16,
@@ -51,7 +51,7 @@ namespace Frauma.Core {
 		private bool baked;
 
 		void OnEnable() {
-			material = new Material(Shader.Find("Frauma/Core/FakeVolumetric")) { hideFlags = HideFlags.DontSave };
+			material = new Material(Shader.Find("Frauma/Lux/FakeVolumetric")) { hideFlags = HideFlags.DontSave };
 			Bake();
 			RenderPipelineManager.beginContextRendering += RenderShadows;
 			RenderPipelineManager.beginCameraRendering += Draw;
@@ -111,7 +111,7 @@ namespace Frauma.Core {
 			if (useShadows) {
 				if (shadowMap == null) {
 					shadowMap = new RenderTexture(ShadowResolution, ShadowResolution, 0, RenderTextureFormat.RHalf) { name = "Fake Volumetric Shadows", hideFlags = HideFlags.DontSave };
-					casterMaterial = new Material(Shader.Find("Frauma/Core/FakeVolumetricShadowCaster")) { hideFlags = HideFlags.DontSave, enableInstancing = true };
+					casterMaterial = new Material(Shader.Find("Frauma/Lux/FakeVolumetricShadowCaster")) { hideFlags = HideFlags.DontSave, enableInstancing = true };
 				}
 				properties.SetTexture(ShadowMapId, shadowMap);
 				shadowProjection = new Vector4(1f / Mathf.Tan(halfAngle), 1f / source.range);

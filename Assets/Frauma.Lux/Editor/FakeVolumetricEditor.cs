@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEditor;
 
-namespace Frauma.Core.Editor {
+namespace Frauma.Lux.Editor {
 	[CustomEditor(typeof(FakeVolumetric))]
 	[CanEditMultipleObjects]
 	public class FakeVolumetricEditor : UnityEditor.Editor {

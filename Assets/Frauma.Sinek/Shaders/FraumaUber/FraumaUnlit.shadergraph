@@ -773,7 +773,7 @@
         },
         "preventRotation": false
     },
-    "m_Path": "FRAUMA",
+    "m_Path": "Frauma",
     "m_DeprecateSubgraph": false,
     "m_DeprecateSubgraphMessage": "",
     "m_GraphPrecision": 1,
@@ -2953,7 +2953,7 @@
             "m_Id": "2eaacc0b7447417e969a8857b988a27e"
         }
     ],
-    "m_CustomEditorGUI": "Frauma.Sinek.Editor.FraumaUnlitShaderGUI",
+    "m_CustomEditorGUI": "",
     "m_SupportVFX": false,
     "m_SupportLineRendering": false
 }
@@ -5994,7 +5994,7 @@
     "m_AdditionalMotionVectorMode": 0,
     "m_AlembicMotionVectors": false,
     "m_SupportsLODCrossFade": false,
-    "m_CustomEditorGUI": "",
+    "m_CustomEditorGUI": "Frauma.Sinek.Editor.FraumaUnlitShaderGUI",
     "m_SupportVFX": false
 }
 

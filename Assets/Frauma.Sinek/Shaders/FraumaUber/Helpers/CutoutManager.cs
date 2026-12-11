@@ -9,7 +9,7 @@ namespace Frauma.Sinek {
 			Selective
 		}
 
-		private const string TARGET_SHADER = "FRAUMA/FraumaLit";
+		private const string TARGET_SHADER = "Frauma/FraumaLit";
 		private const int MAX_HITS = 32;
 
 		[Header("Settings")]

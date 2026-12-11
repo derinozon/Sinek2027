@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Frauma.Core;
+using Frauma.Lux;
 using UnityEngine;
 using UnityEngine.Rendering;
 

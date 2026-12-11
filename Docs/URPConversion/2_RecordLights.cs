@@ -4,7 +4,7 @@ var ci = CultureInfo.InvariantCulture;
 foreach (var l in Object.FindObjectsByType<Light>(FindObjectsInactive.Include)) {
   var hd = l.GetComponent<HDAdditionalLightData>();
   if (hd == null) { sb.AppendLine("NOHD\t" + GlobalObjectId.GetGlobalObjectIdSlow(l)); continue; }
-  var fake = l.GetComponent<Frauma.Core.FakeVolumetric>();
+  var fake = l.GetComponent<Frauma.Lux.FakeVolumetric>();
   sb.AppendLine(string.Join("\t", new string[] {
     GlobalObjectId.GetGlobalObjectIdSlow(l).ToString(), AnimationUtility.CalculateTransformPath(l.transform, null),
     l.type.ToString(), l.intensity.ToString("R", ci), l.lightmapBakeType.ToString(), l.enabled ? "1" : "0", l.shadows.ToString(),

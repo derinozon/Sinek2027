@@ -2,147 +2,61 @@ using System;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.Rendering;
-using UnityEditor.Rendering.HighDefinition;
+using UnityEditor.Rendering.Universal.ShaderGUI;
 
 namespace Frauma.Sinek.Editor {
-	// Custom material inspectors for the FRAUMA/FraumaLit and FRAUMA/FraumaUnlit shader graphs.
-	// They reuse HDRP's native Surface Options / Transparency / Tessellation / Advanced Options
-	// blocks so those keep working exactly like a stock HDRP shader, and replace the flat
-	// "Exposed Properties" dump with HDRP-styled foldout sections (Surface Inputs, Emission, ...).
-	//
-	// Wired up through the shader graph's "m_CustomEditorGUI" field, which HDTarget adds before the
-	// subtarget default, so these win over LitShaderGraphGUI / HDUnlitGUI.
-	//
-	// New exposed properties added to a graph won't appear until they are listed in the matching
-	// section below; a missing property is simply skipped (FindProperty is non-mandatory).
+	/// <include file='Docs/docs.xml' path='docs/member[@name="FraumaShaderGraphGUI"]/*'/>
+	public abstract class FraumaShaderGraphGUI : BaseShaderGUI {
+		readonly ShaderGUI urpGui;
+		MaterialProperty[] properties;
 
-	public class FraumaLitShaderGUI : LightingShaderGraphGUI {
-		MaterialUIBlockList blocks = new MaterialUIBlockList {
-			new SurfaceOptionUIBlock(MaterialUIBlock.ExpandableBit.Base,
-				features: SurfaceOptionUIBlock.Features.Lit | SurfaceOptionUIBlock.Features.ShowDepthOffsetOnly),
-			new TransparencyUIBlock(MaterialUIBlock.ExpandableBit.Transparency, TransparencyUIBlock.Features.Refraction),
-			new TessellationOptionsUIBlock(MaterialUIBlock.ExpandableBit.Tessellation),
-
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.Input, "Surface Inputs", b => {
-				b.Prop("_Color");
-				b.Tex("_MainTex");
-				b.Tex("_MaskMap");
-				b.Remap("_Metallic_Min", "_Metallic_Max", "Metallic Remapping");
-				b.Remap("_Smoothness_Min", "_Smoothness_Max", "Smoothness Remapping");
-				b.Remap("_AO_Min", "_AO_Max", "Ambient Occlusion Remapping");
-				b.Tex("_NormalMap");
-			}),
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.Emissive, "Emission Inputs", b => {
-				b.Prop("_Emissive_Color");
-				b.Tex("_Emissive_Map");
-			}),
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.Detail, "Distance Cutout", b => {
-				b.Toggle("_ENABLE_CUTOUT");
-				using (new EditorGUI.DisabledScope(!b.IsOn("_ENABLE_CUTOUT"))) {
-					b.Toggle("_USE_MIN");
-					b.Vec2("_CutoutPos");
-					b.Prop("_CutoutSize");
-					b.Prop("_FalloffSize");
-				}
-			}),
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.ShaderGraph, "Displacement", b => {
-				b.Toggle("_ENABLE_DISPLACEMENT");
-			}),
-
-			new AdvancedOptionsUIBlock(MaterialUIBlock.ExpandableBit.Advance, ~AdvancedOptionsUIBlock.Features.SpecularOcclusion)
-		};
-
-		protected override void OnMaterialGUI(MaterialEditor materialEditor, MaterialProperty[] props) {
-			blocks.OnGUI(materialEditor, props);
-		}
-	}
-
-	public class FraumaUnlitShaderGUI : UnlitShaderGraphGUI {
-		MaterialUIBlockList blocks = new MaterialUIBlockList {
-			new SurfaceOptionUIBlock(MaterialUIBlock.ExpandableBit.Base, features: SurfaceOptionUIBlock.Features.Unlit),
-			new TessellationOptionsUIBlock(MaterialUIBlock.ExpandableBit.Tessellation),
-
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.Input, "Surface Inputs", b => {
-				b.Prop("_Base_Tint");
-				b.Tex("_MainTex");
-				b.Prop("_Cutoff");
-				b.Prop("_Cutoff2");
-			}),
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.Emissive, "Emission Inputs", b => {
-				b.Prop("_Emissive_Color");
-				b.Tex("_Emissive_Map");
-			}),
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.Detail, "Fresnel", b => {
-				b.Toggle("_Enable_Fresnel");
-				using (new EditorGUI.DisabledScope(!b.IsOn("_Enable_Fresnel"))) {
-					b.Prop("_Fresnel_Color");
-					b.Prop("_Fresnel_Power");
-				}
-			}),
-			new FraumaExposedSection(MaterialUIBlock.ExpandableBit.ShaderGraph, "Smear", b => {
-				b.Toggle("_Enable_Smear");
-				using (new EditorGUI.DisabledScope(!b.IsOn("_Enable_Smear"))) {
-					b.Prop("_MaxSmear");
-					b.Vec3("_Position");
-					b.Vec3("_Previous_Position");
-				}
-			}),
-
-			new AdvancedOptionsUIBlock(MaterialUIBlock.ExpandableBit.Advance, ~AdvancedOptionsUIBlock.Features.SpecularOcclusion)
-		};
-
-		protected override void OnMaterialGUI(MaterialEditor materialEditor, MaterialProperty[] props) {
-			blocks.OnGUI(materialEditor, props);
-		}
-	}
-
-	// A collapsible section rendered with HDRP's MaterialHeaderScope so it matches the native blocks.
-	// The body lambda draws the exposed properties belonging to this section.
-	public class FraumaExposedSection : MaterialUIBlock {
-		readonly GUIContent header;
-		readonly uint bit;
-		readonly Action<FraumaExposedSection> body;
-
-		public FraumaExposedSection(ExpandableBit expandableBit, string title, Action<FraumaExposedSection> body) {
-			header = EditorGUIUtility.TrTextContent(title);
-			bit = (uint)expandableBit;
-			this.body = body;
+		protected FraumaShaderGraphGUI(string urpGuiTypeName) {
+			Type type = typeof(BaseShaderGUI).Assembly.GetType(urpGuiTypeName, true);
+			urpGui = (ShaderGUI)Activator.CreateInstance(type, true);
 		}
 
-		public override void LoadMaterialProperties() { }
+		public override void FindProperties(MaterialProperty[] properties) {
+			this.properties = properties;
+			base.FindProperties(properties);
+		}
 
-		public override void OnGUI() {
-			using var scope = new MaterialHeaderScope(header, bit, materialEditor);
-			if (scope.expanded) {
-				body(this);
+		public override void ValidateMaterial(Material material) {
+			urpGui.ValidateMaterial(material);
+		}
+
+		public override void DrawAdvancedOptions(Material material) {
+			DoEnumPopup<QueueControl>(Styles.queueControl, queueControlProp);
+			if (material.HasProperty("_QueueControl") && material.GetFloat("_QueueControl") == (float)QueueControl.UserOverride) {
+				materialEditor.RenderQueueField();
 			}
+			base.DrawAdvancedOptions(material);
+			materialEditor.DoubleSidedGIField();
 		}
 
-		public void Prop(string name) {
-			MaterialProperty p = FindProperty(name, false);
+		protected void Prop(string name) {
+			MaterialProperty p = FindProperty(name, properties, false);
 			if (p != null) {
 				materialEditor.ShaderProperty(p, p.displayName);
 			}
 		}
 
-		public void Tex(string name) {
-			MaterialProperty p = FindProperty(name, false);
+		protected void Tex(string name) {
+			MaterialProperty p = FindProperty(name, properties, false);
 			if (p != null) {
 				materialEditor.TexturePropertySingleLine(new GUIContent(p.displayName), p);
 			}
 		}
 
-		// Double-handle 0..1 slider that remaps a [min, max] pair, matching HDRP/Lit's remapping fields.
-		public void Remap(string minName, string maxName, string label) {
-			MaterialProperty min = FindProperty(minName, false);
-			MaterialProperty max = FindProperty(maxName, false);
+		protected void Remap(string minName, string maxName, string label) {
+			MaterialProperty min = FindProperty(minName, properties, false);
+			MaterialProperty max = FindProperty(maxName, properties, false);
 			if (min != null && max != null) {
 				materialEditor.MinMaxShaderProperty(min, max, 0f, 1f, EditorGUIUtility.TrTextContent(label));
 			}
 		}
 
-		public void Toggle(string name) {
-			MaterialProperty p = FindProperty(name, false);
+		protected void Toggle(string name) {
+			MaterialProperty p = FindProperty(name, properties, false);
 			if (p == null) {
 				return;
 			}
@@ -155,8 +69,8 @@ namespace Frauma.Sinek.Editor {
 			EditorGUI.showMixedValue = false;
 		}
 
-		public void Vec2(string name) {
-			MaterialProperty p = FindProperty(name, false);
+		protected void Vec2(string name) {
+			MaterialProperty p = FindProperty(name, properties, false);
 			if (p == null) {
 				return;
 			}
@@ -169,8 +83,8 @@ namespace Frauma.Sinek.Editor {
 			EditorGUI.showMixedValue = false;
 		}
 
-		public void Vec3(string name) {
-			MaterialProperty p = FindProperty(name, false);
+		protected void Vec3(string name) {
+			MaterialProperty p = FindProperty(name, properties, false);
 			if (p == null) {
 				return;
 			}
@@ -183,9 +97,139 @@ namespace Frauma.Sinek.Editor {
 			EditorGUI.showMixedValue = false;
 		}
 
-		public bool IsOn(string name) {
-			MaterialProperty p = FindProperty(name, false);
+		protected bool IsOn(string name) {
+			MaterialProperty p = FindProperty(name, properties, false);
 			return p != null && p.floatValue > 0.5f;
+		}
+	}
+
+	/// <include file='Docs/docs.xml' path='docs/member[@name="FraumaLitShaderGUI"]/*'/>
+	public class FraumaLitShaderGUI : FraumaShaderGraphGUI {
+		[Flags]
+		enum Section {
+			Emission = 1 << 4,
+			DistanceCutout = 1 << 5,
+			Displacement = 1 << 6
+		}
+
+		static readonly GUIContent EmissionHeader = EditorGUIUtility.TrTextContent("Emission Inputs");
+		static readonly GUIContent DistanceCutoutHeader = EditorGUIUtility.TrTextContent("Distance Cutout");
+		static readonly GUIContent DisplacementHeader = EditorGUIUtility.TrTextContent("Displacement");
+		static readonly string[] WorkflowModeNames = Enum.GetNames(typeof(LitGUI.WorkflowMode));
+
+		MaterialProperty workflowMode;
+
+		public FraumaLitShaderGUI() : base("UnityEditor.ShaderGraphLitGUI") { }
+
+		public override void FindProperties(MaterialProperty[] properties) {
+			base.FindProperties(properties);
+			workflowMode = FindProperty("_WorkflowMode", properties, false);
+		}
+
+		public override void DrawSurfaceOptions(Material material) {
+			EditorGUIUtility.labelWidth = 0f;
+			if (workflowMode != null) {
+				DoPopup(LitGUI.Styles.workflowModeText, workflowMode, WorkflowModeNames);
+			}
+			base.DrawSurfaceOptions(material);
+		}
+
+		public override void DrawSurfaceInputs(Material material) {
+			Prop("_Color");
+			Tex("_MainTex");
+			Prop("_Metallic");
+			Prop("_Smoothness");
+			Tex("_MaskMap");
+			Remap("_Metallic_Min", "_Metallic_Max", "Metallic Remapping");
+			Remap("_Smoothness_Min", "_Smoothness_Max", "Smoothness Remapping");
+			Remap("_AO_Min", "_AO_Max", "Ambient Occlusion Remapping");
+			Tex("_NormalMap");
+		}
+
+		public override void FillAdditionalFoldouts(MaterialHeaderScopeList materialScopesList) {
+			materialScopesList.RegisterHeaderScope(EmissionHeader, Section.Emission, DrawEmission);
+			materialScopesList.RegisterHeaderScope(DistanceCutoutHeader, Section.DistanceCutout, DrawDistanceCutout);
+			materialScopesList.RegisterHeaderScope(DisplacementHeader, Section.Displacement, DrawDisplacement);
+		}
+
+		public override void DrawAdvancedOptions(Material material) {
+			base.DrawAdvancedOptions(material);
+			DrawEmissionFlags(material);
+		}
+
+		void DrawEmission(Material material) {
+			Prop("_Emissive_Color");
+			Tex("_Emissive_Map");
+		}
+
+		void DrawDistanceCutout(Material material) {
+			Toggle("_ENABLE_CUTOUT");
+			using (new EditorGUI.DisabledScope(!IsOn("_ENABLE_CUTOUT"))) {
+				Toggle("_USE_MIN");
+				Vec2("_CutoutPos");
+				Prop("_CutoutSize");
+				Prop("_FalloffSize");
+			}
+		}
+
+		void DrawDisplacement(Material material) {
+			Toggle("_ENABLE_DISPLACEMENT");
+		}
+	}
+
+	/// <include file='Docs/docs.xml' path='docs/member[@name="FraumaUnlitShaderGUI"]/*'/>
+	public class FraumaUnlitShaderGUI : FraumaShaderGraphGUI {
+		[Flags]
+		enum Section {
+			Emission = 1 << 4,
+			Fresnel = 1 << 5,
+			Smear = 1 << 6
+		}
+
+		static readonly GUIContent EmissionHeader = EditorGUIUtility.TrTextContent("Emission Inputs");
+		static readonly GUIContent FresnelHeader = EditorGUIUtility.TrTextContent("Fresnel");
+		static readonly GUIContent SmearHeader = EditorGUIUtility.TrTextContent("Smear");
+
+		public FraumaUnlitShaderGUI() : base("UnityEditor.ShaderGraphUnlitGUI") { }
+
+		public override void FindProperties(MaterialProperty[] properties) {
+			base.FindProperties(properties);
+			alphaCutoffProp = null;
+		}
+
+		public override void DrawSurfaceInputs(Material material) {
+			Prop("_Base_Tint");
+			Tex("_MainTex");
+			Prop("_Cutoff");
+			Prop("_Cutoff2");
+		}
+
+		public override void FillAdditionalFoldouts(MaterialHeaderScopeList materialScopesList) {
+			materialScopesList.RegisterHeaderScope(EmissionHeader, Section.Emission, DrawEmission);
+			materialScopesList.RegisterHeaderScope(FresnelHeader, Section.Fresnel, DrawFresnel);
+			materialScopesList.RegisterHeaderScope(SmearHeader, Section.Smear, DrawSmear);
+		}
+
+		void DrawEmission(Material material) {
+			Prop("_Emissive_Color");
+			Tex("_Emissive_Map");
+		}
+
+		void DrawFresnel(Material material) {
+			Toggle("_Enable_Fresnel");
+			using (new EditorGUI.DisabledScope(!IsOn("_Enable_Fresnel"))) {
+				Prop("_Fresnel_Color");
+				Prop("_Fresnel_Power");
+			}
+		}
+
+		void DrawSmear(Material material) {
+			Toggle("_Enable_Smear");
+			using (new EditorGUI.DisabledScope(!IsOn("_Enable_Smear"))) {
+				Prop("_MaxSmear");
+				Vec3("_Position");
+				Vec3("_Previous_Position");
+			}
 		}
 	}
 }

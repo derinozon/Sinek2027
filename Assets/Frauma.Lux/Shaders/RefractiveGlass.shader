@@ -1,4 +1,4 @@
-Shader "Frauma/Refractive Glass" {
+Shader "Frauma/Lux/Refractive Glass" {
 	Properties {
 		[MainTexture] _BaseMap ("Base Map", 2D) = "white" {}
 		[MainColor] _BaseColor ("Base Color", Color) = (1, 1, 1, 0.1)
@@ -10,7 +10,7 @@ Shader "Frauma/Refractive Glass" {
 		_OcclusionStrength ("Occlusion Strength", Range(0, 1)) = 1
 		_OcclusionMap ("Occlusion", 2D) = "white" {}
 
-		[Enum(Planar, 1, Sphere, 2)] _RefractionModel ("Refraction Model", Float) = 1
+		[Enum(None, 0, Planar, 1, Sphere, 2, Thin, 3)] _RefractionModel ("Refraction Model", Float) = 1
 		_Ior ("Index Of Refraction", Range(1, 2.5)) = 1.5
 		_Thickness ("Thickness", Range(0, 1)) = 0.05
 		_TransmittanceColor ("Transmittance Color", Color) = (1, 1, 1, 1)
@@ -68,6 +68,7 @@ Shader "Frauma/Refractive Glass" {
 
 			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _ALPHAPREMULTIPLY_ON 1
+			#define REFRACTION_THIN_DISTANCE 0.005
 
 			#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
@@ -106,14 +107,24 @@ Shader "Frauma/Refractive Glass" {
 				URP_LIGHT_ACCUM3 fogColor = unity_FogColor.rgb * surfaceData.alpha;
 				color.rgb = ClampExposed(inputData.preExposureMultiplier * BlendDistanceFogColor(color.rgb, input.positionCS, fogColor));
 
+				float2 screenUV = inputData.normalizedScreenSpaceUV;
+				if (_RefractionModel < 0.5) {
+					color.rgb += SampleSceneColor(screenUV) * (1.0 - surfaceData.alpha);
+					outColor = half4(color.rgb, 1.0);
+					return;
+				}
+
+				bool thin = _RefractionModel > 2.5;
+				float thickness = thin ? REFRACTION_THIN_DISTANCE : _Thickness;
+				float atDistance = thin ? REFRACTION_THIN_DISTANCE : _ATDistance;
+
 				RefractionModelResult refraction;
-				if (_RefractionModel > 1.5)
-					refraction = RefractionModelSphere(inputData.viewDirectionWS, inputData.positionWS, inputData.normalWS, _Ior, _Thickness);
+				if (_RefractionModel > 1.5 && !thin)
+					refraction = RefractionModelSphere(inputData.viewDirectionWS, inputData.positionWS, inputData.normalWS, _Ior, thickness);
 				else
-					refraction = RefractionModelBox(inputData.viewDirectionWS, inputData.positionWS, inputData.normalWS, _Ior, _Thickness);
+					refraction = RefractionModelBox(inputData.viewDirectionWS, inputData.positionWS, inputData.normalWS, _Ior, thickness);
 
 				float4x4 worldToView = GetWorldToViewMatrix();
-				float2 screenUV = inputData.normalizedScreenSpaceUV;
 				float behindDepth = LinearEyeDepth(SampleSceneDepth(screenUV), _ZBufferParams);
 				float exitDepth = LinearEyeDepth(refraction.positionWS, worldToView);
 				float3 hitWS = refraction.positionWS + refraction.rayWS * max(behindDepth - exitDepth, 0.0);
@@ -121,7 +132,7 @@ Shader "Frauma/Refractive Glass" {
 				if (LinearEyeDepth(SampleSceneDepth(refractedUV), _ZBufferParams) < LinearEyeDepth(inputData.positionWS, worldToView))
 					refractedUV = screenUV;
 
-				half3 absorption = -log(_TransmittanceColor + REAL_EPS) / max(_ATDistance, REAL_EPS);
+				half3 absorption = -log(_TransmittanceColor + REAL_EPS) / max(atDistance, REAL_EPS);
 				half3 transmittance = exp(-absorption * refraction.dist);
 
 				BRDFData brdfData = InitializeBRDFData(surfaceData, IsSpecularSetup(), true);

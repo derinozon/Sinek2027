@@ -5,6 +5,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.Rendering.Universal;
 using Frauma.Core;
+using Frauma.Lux;
 using Frauma.Sinek;
 using System.Text;
 using System.Linq;

@@ -1,4 +1,4 @@
-Shader "Frauma/Core/FakeVolumetricShadowCaster" {
+Shader "Frauma/Lux/FakeVolumetricShadowCaster" {
 	SubShader {
 		Pass {
 			Name "FakeVolumetricShadowCaster"

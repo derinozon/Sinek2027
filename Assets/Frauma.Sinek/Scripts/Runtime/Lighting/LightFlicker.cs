@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections;
-using Frauma.Core;
+using Frauma.Lux;
 
 namespace Frauma.Sinek {
     public class LightFlicker : MonoBehaviour {

@@ -1,4 +1,4 @@
-Shader "Frauma/Core/FakeVolumetric" {
+Shader "Frauma/Lux/FakeVolumetric" {
 	SubShader {
 		Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent" "RenderType" = "Transparent" }
 

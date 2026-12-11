@@ -1275,4 +1275,46 @@
     </remarks>
   </member>
 
+  <member name="FraumaShaderGraphGUI">
+    <summary>
+    Base of the URP material inspectors for the <c>Frauma/FraumaLit</c> and <c>Frauma/FraumaUnlit</c>
+    shader graphs. Keeps URP's Surface Options and Advanced Options foldouts and replaces the flat
+    list of exposed properties with named sections.
+    </summary>
+    <remarks>
+    <para>Wired up through the Custom Editor GUI field of each graph's Universal target. The HDRP
+    target's field is empty, so HDRP falls back to its default inspector.</para>
+    <para>Material validation (keywords, render queue, motion vector pass) is delegated to URP's own
+    <c>ShaderGraphLitGUI</c> / <c>ShaderGraphUnlitGUI</c>, created by reflection because those
+    classes and the helpers they call are internal. If URP renames them, the constructor throws a
+    <see cref="System.TypeLoadException"/> naming the missing type.</para>
+    <para>Only listed properties are drawn. A property newly exposed on a graph won't appear until it
+    is added to the matching section; a listed property the graph doesn't have is skipped.</para>
+    </remarks>
+  </member>
+
+  <member name="FraumaLitShaderGUI">
+    <summary>
+    URP material inspector for <c>Frauma/FraumaLit</c>: Surface Inputs, Emission Inputs, Distance
+    Cutout and Displacement sections, with the metallic, smoothness and AO remaps drawn as min-max
+    sliders.
+    </summary>
+    <remarks>
+    <para>Matches URP's Shader Graph Lit inspector otherwise: Workflow Mode in Surface Options, and
+    the global illumination emission flags in Advanced Options.</para>
+    </remarks>
+  </member>
+
+  <member name="FraumaUnlitShaderGUI">
+    <summary>
+    URP material inspector for <c>Frauma/FraumaUnlit</c>: Surface Inputs, Emission Inputs, Fresnel and
+    Smear sections.
+    </summary>
+    <remarks>
+    <para>The graph's <c>_Cutoff</c> feeds the Fresnel, not the alpha clip threshold, but URP's base
+    inspector treats any <c>_Cutoff</c> as the threshold and would draw it under Alpha Clipping. The
+    inspector drops that row, so <c>_Cutoff</c> only appears in Surface Inputs.</para>
+    </remarks>
+  </member>
+
 </docs>

@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "GUID:c8bb1b77994e9944bab4d10856f61cc8",
+        "Frauma.Lux.Runtime",
         "GUID:447e47f649378774ea30ba4b25765725",
         "GUID:0283a14da66bf5d47be0e32b307ba7c4",
         "GUID:6055be8ebefd69e48b49212b09b47b2f",

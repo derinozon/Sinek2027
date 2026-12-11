@@ -6,8 +6,10 @@
   <Project Path="Frauma.Core.Editor.csproj" />
   <Project Path="Frauma.Swarm.Runtime.csproj" />
   <Project Path="Frauma.Sinek.Editor.csproj" />
-  <Project Path="Frauma.Core.Runtime.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Frauma.Core.Runtime.csproj" />
   <Project Path="Frauma.UI.Runtime.csproj" />
+  <Project Path="Frauma.Lux.Runtime.csproj" />
   <Project Path="Frauma.Swarm.Editor.csproj" />
+  <Project Path="Frauma.Lux.Editor.csproj" />
 </Solution>

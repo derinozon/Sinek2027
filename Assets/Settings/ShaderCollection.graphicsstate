@@ -12,7 +12,7 @@
                 "Hash": "fcaf866efb2abc2911143ed0009f7382"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaLit",
+                "shaderName": "Frauma/FraumaLit",
                 "shaderAssetGUID": "6c4794902638ee149839ab119ab45d92",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _ALPHATEST_ON _CLUSTER_LIGHT_LOOP _EXPOSURE _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
@@ -187,7 +187,7 @@
                 "Hash": "83f0b18151f0bf7eff2007ad028a2802"
             },
             "second": {
-                "shaderName": "Frauma/Core/FakeVolumetric",
+                "shaderName": "Frauma/Lux/FakeVolumetric",
                 "shaderAssetGUID": "0975c85983ecc3541a341a2dd798e070",
                 "shaderAssetLocalIdentifierInFile": 4800000,
                 "keywordNames": "",
@@ -397,7 +397,7 @@
                 "Hash": "f2502ab8d4ea870cc74fa8f969221479"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaLit",
+                "shaderName": "Frauma/FraumaLit",
                 "shaderAssetGUID": "6c4794902638ee149839ab119ab45d92",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "DIRLIGHTMAP_COMBINED FOG_EXP LIGHTMAP_ON PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DBUFFER_MRT3 _EXPOSURE _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
@@ -470,7 +470,7 @@
                 "Hash": "2448baaf63f9c4ed93def3ad84f77fdc"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaLit",
+                "shaderName": "Frauma/FraumaLit",
                 "shaderAssetGUID": "6c4794902638ee149839ab119ab45d92",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "DIRLIGHTMAP_COMBINED FOG_EXP LIGHTMAP_ON PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _ALPHATEST_ON _CLUSTER_LIGHT_LOOP _DBUFFER_MRT3 _EXPOSURE _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
@@ -559,7 +559,7 @@
                 "Hash": "9480ac507d0fcd83341fa9d81e9d879a"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaLit",
+                "shaderName": "Frauma/FraumaLit",
                 "shaderAssetGUID": "6c4794902638ee149839ab119ab45d92",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DBUFFER_MRT3 _EXPOSURE _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
@@ -629,7 +629,7 @@
                 "Hash": "9f49c5e59f6c8c7d0fed5ce8020a946d"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaLit",
+                "shaderName": "Frauma/FraumaLit",
                 "shaderAssetGUID": "6c4794902638ee149839ab119ab45d92",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _ALPHATEST_ON _CLUSTER_LIGHT_LOOP _EXPOSURE _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
@@ -1576,7 +1576,7 @@
                 "Hash": "8f33d1de53705be6deaf7f5fdbc6dfd9"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaUnlit",
+                "shaderName": "Frauma/FraumaUnlit",
                 "shaderAssetGUID": "e911ab741da40db478ff8743aa67acf5",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP _DBUFFER_MRT3",
@@ -1773,7 +1773,7 @@
                 "Hash": "f4e3cf0b2091f502c121c5d9f2c54283"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaDecal",
+                "shaderName": "Frauma/FraumaDecal",
                 "shaderAssetGUID": "f0470b7e46d38794f9c94d721d65aead",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP INSTANCING_ON PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DBUFFER_MRT3 _EXPOSURE _MAIN_LIGHT_SHADOWS",
@@ -1970,7 +1970,7 @@
                 "Hash": "7f7cb0a47e4174129478a3fdae062c5d"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaLit",
+                "shaderName": "Frauma/FraumaLit",
                 "shaderAssetGUID": "6c4794902638ee149839ab119ab45d92",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _EXPOSURE _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
@@ -2240,7 +2240,7 @@
                 "Hash": "b0e45436a4947280e3f8f4130d2a35d7"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaLit",
+                "shaderName": "Frauma/FraumaLit",
                 "shaderAssetGUID": "6c4794902638ee149839ab119ab45d92",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP PROBE_VOLUMES_L1 REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _ALPHATEST_ON _CLUSTER_LIGHT_LOOP _DBUFFER_MRT3 _EXPOSURE _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
@@ -2364,7 +2364,7 @@
                 "Hash": "267597771b52a7b616f30548413016c8"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaUnlit",
+                "shaderName": "Frauma/FraumaUnlit",
                 "shaderAssetGUID": "e911ab741da40db478ff8743aa67acf5",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP",
@@ -2456,7 +2456,7 @@
                 "Hash": "7005115e893ad7775fd241efae0ee662"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaUnlit",
+                "shaderName": "Frauma/FraumaUnlit",
                 "shaderAssetGUID": "e911ab741da40db478ff8743aa67acf5",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "DIRLIGHTMAP_COMBINED FOG_EXP LIGHTMAP_ON _DBUFFER_MRT3",
@@ -2764,7 +2764,7 @@
                 "Hash": "fc0509d97d90d343f80d7b54facf9759"
             },
             "second": {
-                "shaderName": "Frauma/Core/FakeFog",
+                "shaderName": "Frauma/Lux/FakeFog",
                 "shaderAssetGUID": "f122c2c266104424085a224a660cc50e",
                 "shaderAssetLocalIdentifierInFile": 4800000,
                 "keywordNames": "",
@@ -2799,7 +2799,7 @@
                 "Hash": "30960a9812e131e9eac8e2c73be01d96"
             },
             "second": {
-                "shaderName": "Frauma/Core/FakeVolumetricShadowCaster",
+                "shaderName": "Frauma/Lux/FakeVolumetricShadowCaster",
                 "shaderAssetGUID": "0dfcaf0ccdffb304c98b656e580353c2",
                 "shaderAssetLocalIdentifierInFile": 4800000,
                 "keywordNames": "INSTANCING_ON",
@@ -2918,7 +2918,7 @@
                 "Hash": "a6e6ed7f5817b7aecbd9358b9287880c"
             },
             "second": {
-                "shaderName": "Frauma/Core/FakeVolumetric",
+                "shaderName": "Frauma/Lux/FakeVolumetric",
                 "shaderAssetGUID": "0975c85983ecc3541a341a2dd798e070",
                 "shaderAssetLocalIdentifierInFile": 4800000,
                 "keywordNames": "_SHADOWS",
@@ -3118,7 +3118,7 @@
                 "Hash": "dee6b683d2107e104c32e770f0a3d5a9"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaUnlit",
+                "shaderName": "Frauma/FraumaUnlit",
                 "shaderAssetGUID": "e911ab741da40db478ff8743aa67acf5",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP",
@@ -3356,7 +3356,7 @@
                 "Hash": "6e0fb32c3abf91620f0b659efef58b1e"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaUnlit",
+                "shaderName": "Frauma/FraumaUnlit",
                 "shaderAssetGUID": "e911ab741da40db478ff8743aa67acf5",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP INSTANCING_ON _ALPHATEST_ON _DBUFFER_MRT3 _SURFACE_TYPE_TRANSPARENT",
@@ -3496,7 +3496,7 @@
                 "Hash": "ff7f7744bf219ab71b46ce80b0f23933"
             },
             "second": {
-                "shaderName": "FRAUMA/FraumaUnlit",
+                "shaderName": "Frauma/FraumaUnlit",
                 "shaderAssetGUID": "e911ab741da40db478ff8743aa67acf5",
                 "shaderAssetLocalIdentifierInFile": 0,
                 "keywordNames": "FOG_EXP _ALPHATEST_ON _DBUFFER_MRT3 _SURFACE_TYPE_TRANSPARENT",

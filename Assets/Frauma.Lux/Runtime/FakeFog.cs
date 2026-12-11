@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Frauma.Core {
+namespace Frauma.Lux {
 	/// <include file='Docs/docs.xml' path='docs/member[@name="FakeFog"]/*'/>
 	[ExecuteAlways]
 	[DisallowMultipleComponent]
@@ -40,7 +40,7 @@ namespace Frauma.Core {
 		private RenderTexture lighting;
 
 		void OnEnable() {
-			material = new Material(Shader.Find("Frauma/Core/FakeFog")) { hideFlags = HideFlags.DontSave };
+			material = new Material(Shader.Find("Frauma/Lux/FakeFog")) { hideFlags = HideFlags.DontSave };
 			mesh = new Mesh { name = "Fake Fog", hideFlags = HideFlags.DontSave };
 			mesh.SetVertices(Corners);
 			mesh.SetTriangles(Faces, 0);
@@ -93,6 +93,7 @@ namespace Frauma.Core {
 			properties.SetTexture(LightingId, lighting);
 			if (probeBlend > 0f) {
 				CommandBuffer cmd = CommandBufferPool.Get("Fake Fog Lighting");
+				ProbeReferenceVolume.instance.BindAPVRuntimeResources(cmd, true);
 				cmd.SetComputeTextureParam(lightingShader, lightingKernel, LightingId, lighting);
 				cmd.SetComputeMatrixParam(lightingShader, ObjectToWorldId, matrix);
 				cmd.SetComputeVectorParam(lightingShader, ColorId, color.linear);

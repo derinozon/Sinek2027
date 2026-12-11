@@ -1,6 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <docs>
 
+  <member name="SceneLoader.shaderCollection">
+    <summary>
+    Recorded shader variants and graphics states to compile while the SceneLoader scene is up, so the
+    first frames of the next scene don't stall on shader and pipeline-state creation.
+    </summary>
+    <remarks>
+    <para>The next scene loads in the background with activation held back; it activates once
+    <see cref="UnityEngine.Rendering.GraphicsStateCollection.WarmUp"/> finishes. Skipped in the Editor,
+    which compiles shaders asynchronously and doesn't stall.</para>
+    <para>A collection only covers what was recorded, for the graphics API and quality level it was
+    recorded on (see <c>recordShaders</c>). Re-record after adding materials, shaders, post effects or
+    lighting features, or variants drawn for the first time will stall again.</para>
+    </remarks>
+  </member>
+
+  <member name="SceneLoader.recordShaders">
+    <summary>
+    In a development build, records every shader variant and graphics state drawn from startup until
+    quit, and saves it to <c>ShaderCollection.graphicsstate</c> in
+    <see cref="UnityEngine.Application.persistentDataPath"/>. Does nothing in the Editor or in release
+    builds.
+    </summary>
+    <remarks>
+    Play through everything the build should cover, quit normally (the file is written on
+    <see cref="UnityEngine.Application.quitting"/>), then copy the file into the project and assign it
+    to <c>shaderCollection</c>.
+    </remarks>
+  </member>
+
   <member name="MouseFlyInput">
     <summary>
     Mouse driver. The cursor names a point in the world and the fly target moves smoothly to it.

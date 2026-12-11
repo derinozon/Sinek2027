@@ -6648,7 +6648,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_Intensity
@@ -6663,6 +6663,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
+      propertyPath: m_Lightmapping
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_InnerSpotAngle
       value: 58.757763
       objectReference: {fileID: 0}
@@ -6673,6 +6677,14 @@ PrefabInstance:
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_ColorTemperature
       value: 4919
+      objectReference: {fileID: 0}
+    - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
+      propertyPath: m_Shadows.m_Strength
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
+      propertyPath: m_Shadows.m_NearPlane
+      value: 0.08034543
       objectReference: {fileID: 0}
     - target: {fileID: 1692339431441387965, guid: 84f784348029a5c438e67965311823bb, type: 3}
       propertyPath: m_BoundingSphereOverride.w
@@ -6877,7 +6889,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Frauma.Core.Runtime::Frauma.Core.FakeVolumetric
   density: 0.1
-  cookie: {fileID: 0}
+  cookie: {fileID: 2800000, guid: 25157175d13b85f4ba4fc5dd44bda865, type: 3}
   samples: 16
   shadows: 1
 --- !u!1001 &330705559
@@ -8211,6 +8223,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 3560047858447109751}
     m_Modifications:
+    - target: {fileID: 4568682362965978652, guid: a0f15fd113092af4298feaa9471a26c2, type: 3}
+      propertyPath: debugSmear
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8491186705489506515, guid: a0f15fd113092af4298feaa9471a26c2, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.916651

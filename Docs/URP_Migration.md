@@ -97,7 +97,7 @@ The materials DEMO depends on were converted in place: 191 HDRP/Lit, 4 HDRP/Unli
 
 ## Known differences from HDRP
 
-- No refraction on the seven HDRP transparent materials that used it (FlyTrapGlass, LighGlass, LightBulpGlass, MicrowaveCleanerGlass, TurretGlass_BaseMap, TVGlass, WashingMachineGlass), and no subsurface scattering. They are plain alpha-blended URP Lit.
+- The seven HDRP materials that refracted (FlyTrapGlass, LighGlass, LightBulpGlass, MicrowaveCleanerGlass, TurretGlass_BaseMap, TVGlass, WashingMachineGlass) use `Frauma/Refractive Glass` (`Assets/Frauma.Sinek/Shaders/RefractiveGlass.shader`). It is URP Lit lighting plus HDRP's Planar and Sphere refraction models, absorption and Fresnel weighting, sampled from the opaque texture, and it reads HDRP's property names (`_RefractionModel`, `_Ior`, `_Thickness`, `_TransmittanceColor`, `_ATDistance`). Compared with HDRP: rough glass is not blurred (no colour pyramid; the opaque texture is half resolution, which softens it slightly), the refracted ray is a single depth-based estimate rather than a probe-proxy raycast, and only opaques show through, so transparents behind the glass (FakeVolumetric, FakeFog, particles) are hidden. The shader is not SRP Batcher compatible, and the default inspector does not set `_NORMALMAP`, `_METALLICSPECGLOSSMAP` or `_OCCLUSIONMAP` when a texture is assigned. No subsurface scattering.
 - Specular-only lights are off (see above).
 - GameplayCursor rendered after post-processing in HDRP. In URP it is an ordinary transparent, so TAA, motion blur and DoF apply to it.
 - Near-range depth of field is gone, and the motion blur strength is capped at 1.

@@ -17,6 +17,8 @@ namespace Frauma.Sinek {
 			}
 
 			_prevPosition = transform.position;
+			// TEMP motion-blur test: re-enable the pass Sinek_MAT disables, on this fly's instance only.
+			_materialInstance.SetShaderPassEnabled("MotionVectors", true);
 		}
 
 		void LateUpdate() {

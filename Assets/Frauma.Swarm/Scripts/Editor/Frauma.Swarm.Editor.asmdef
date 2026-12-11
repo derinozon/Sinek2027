@@ -1,0 +1,19 @@
+{
+    "name": "Frauma.Swarm.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:447e47f649378774ea30ba4b25765725",
+        "GUID:7f7d1af65c2641843945d409d28f2e20"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

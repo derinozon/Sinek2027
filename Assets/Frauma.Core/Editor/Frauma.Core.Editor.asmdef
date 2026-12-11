@@ -1,0 +1,18 @@
+{
+    "name": "Frauma.Core.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:c8bb1b77994e9944bab4d10856f61cc8"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

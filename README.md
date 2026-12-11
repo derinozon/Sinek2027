@@ -1,1 +1,2 @@
-# Sinek2027
+# Sinek2026
+Sinek game repository

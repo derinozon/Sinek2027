@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bd6eb2be727a7b43bfa1ddceb5a9486, type: 3}
+  m_Name: Room Graph
+  m_EditorClassIdentifier: Frauma.Sinek.Runtime::Frauma.Sinek.RoomGraph
+  nodes:
+  - guid: 7a51924f6717438db3549c34d7e705bb
+    displayName: Kitchen
+    editorPosition: {x: 439.3333, y: 409.3333}
+    boundsCenter: {x: -0.7973973, y: 1.9656636, z: -1.8873941}
+    boundsSize: {x: 5.7108927, y: 3.8939114, z: 5.7817435}
+    thumbnail: {fileID: 2800000, guid: 103d2da362a27fa45a3c7ade764054cb, type: 3}
+  - guid: 98611bb851a74ac4a73c1fa6fe2be940
+    displayName: Livingroom
+    editorPosition: {x: 639.3334, y: 409.3333}
+    boundsCenter: {x: 0, y: 0, z: 0}
+    boundsSize: {x: 1, y: 1, z: 1}
+    thumbnail: {fileID: 2800000, guid: a4d3925a088fd164381a2d24f84a953e, type: 3}
+  - guid: 311904d240d84876bdaf1df38f3f9eaa
+    displayName: Corridor
+    editorPosition: {x: 839.3334, y: 409.3333}
+    boundsCenter: {x: 0, y: 0, z: 0}
+    boundsSize: {x: 1, y: 1, z: 1}
+    thumbnail: {fileID: 2800000, guid: f397a250e024ed647a478a5156e9e5ee, type: 3}
+  - guid: 072598897f34469e9625a4a6934f9e64
+    displayName: Bathroom
+    editorPosition: {x: 1039.3333, y: 409.3333}
+    boundsCenter: {x: 0, y: 0, z: 0}
+    boundsSize: {x: 1, y: 1, z: 1}
+    thumbnail: {fileID: 2800000, guid: baea3d5b75749e44f8253772a4b0b15f, type: 3}
+  - guid: af8b653242eb4655b48f9880fcefb0e3
+    displayName: Vent
+    editorPosition: {x: 1239.3333, y: 409.3333}
+    boundsCenter: {x: 0, y: 0, z: 0}
+    boundsSize: {x: 1, y: 1, z: 1}
+    thumbnail: {fileID: 2800000, guid: 598e7d53edcd6394e863989ea2e8dc00, type: 3}
+  - guid: b740d1b0f8c74d7681352914b77ef90e
+    displayName: Bedroom
+    editorPosition: {x: 1439.3333, y: 409.3333}
+    boundsCenter: {x: 0, y: 0, z: 0}
+    boundsSize: {x: 1, y: 1, z: 1}
+    thumbnail: {fileID: 2800000, guid: 236c5472158ac7c45a297a16fc61da79, type: 3}
+  - guid: e26df8cbcc6e4a3ba480675a95be7d90
+    displayName: Entryway
+    editorPosition: {x: 1639.3333, y: 409.3333}
+    boundsCenter: {x: 0, y: 0, z: 0}
+    boundsSize: {x: 1, y: 1, z: 1}
+    thumbnail: {fileID: 2800000, guid: f69b1c643a510b24ea600a5cc380ec22, type: 3}
+  - guid: bac7312d30bb43eda0404e10550a29c0
+    displayName: SectorCorridor
+    editorPosition: {x: 1839.3333, y: 409.3333}
+    boundsCenter: {x: 0, y: 0, z: 0}
+    boundsSize: {x: 1, y: 1, z: 1}
+    thumbnail: {fileID: 2800000, guid: 6cbc1a3f4e00a234883964adf26d6506, type: 3}
+  edges:
+  - a: 7a51924f6717438db3549c34d7e705bb
+    aSide: 1
+    b: 98611bb851a74ac4a73c1fa6fe2be940
+    bSide: 0
+  - a: 98611bb851a74ac4a73c1fa6fe2be940
+    aSide: 1
+    b: 311904d240d84876bdaf1df38f3f9eaa
+    bSide: 0
+  - a: 311904d240d84876bdaf1df38f3f9eaa
+    aSide: 1
+    b: 072598897f34469e9625a4a6934f9e64
+    bSide: 0
+  - a: 072598897f34469e9625a4a6934f9e64
+    aSide: 1
+    b: af8b653242eb4655b48f9880fcefb0e3
+    bSide: 0
+  - a: af8b653242eb4655b48f9880fcefb0e3
+    aSide: 1
+    b: b740d1b0f8c74d7681352914b77ef90e
+    bSide: 0
+  - a: b740d1b0f8c74d7681352914b77ef90e
+    aSide: 1
+    b: e26df8cbcc6e4a3ba480675a95be7d90
+    bSide: 0
+  - a: e26df8cbcc6e4a3ba480675a95be7d90
+    aSide: 1
+    b: bac7312d30bb43eda0404e10550a29c0
+    bSide: 0
+  firstRoomGuid: 7a51924f6717438db3549c34d7e705bb

@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7454054171929140779
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7454054171929140769}
+  - component: {fileID: 1900238657319055089}
+  m_Layer: 8
+  m_Name: FakeFly
+  m_TagString: Fly
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7454054171929140769
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7454054171929140779}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3131004860428755677}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1900238657319055089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7454054171929140779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c33c9fa0c3933b47b73cab55472d7e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Frauma.Sinek.Runtime::FakeFly
+  gfx: {fileID: 3131004860428755677}
+  vibrationRadius: 0.05
+--- !u!1001 &3240666665379022134
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7454054171929140769}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      propertyPath: m_Name
+      value: GFX
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 606985289498549072}
+  m_SourcePrefab: {fileID: 100100000, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+--- !u!23 &630933610406659461 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2610029425302503603, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+  m_PrefabInstance: {fileID: 3240666665379022134}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2321677043773798503 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+  m_PrefabInstance: {fileID: 3240666665379022134}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &606985289498549072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321677043773798503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0fc137dd5590924ab5572be6f74ab75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Frauma.Sinek.Runtime::Frauma.Sinek.FlyAnimator
+  playAnimation: 1
+  meshes:
+  - {fileID: 630933610406659461}
+  - {fileID: 5387081419391524732}
+  - {fileID: 7197322374541472844}
+  - {fileID: 6564243797872386305}
+  frameChangeRate: 0.1
+--- !u!4 &3131004860428755677 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+  m_PrefabInstance: {fileID: 3240666665379022134}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &5387081419391524732 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7366740189096286794, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+  m_PrefabInstance: {fileID: 3240666665379022134}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6564243797872386305 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -584964525046668233, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+  m_PrefabInstance: {fileID: 3240666665379022134}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &7197322374541472844 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5700202223336567162, guid: 14e97990bf7689e4cb86e7c41fbe1d8c, type: 3}
+  m_PrefabInstance: {fileID: 3240666665379022134}
+  m_PrefabAsset: {fileID: 0}

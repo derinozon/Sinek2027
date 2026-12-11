@@ -1,0 +1,548 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5759570583887920146
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7045639505546294413}
+  m_Layer: 9
+  m_Name: RaycastSource
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7045639505546294413
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5759570583887920146}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3775595237150704458}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8487712889449467816
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1949413709502487605}
+  - component: {fileID: 2094138531499478368}
+  m_Layer: 0
+  m_Name: Lattice
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1949413709502487605
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8487712889449467816}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.7071066, z: -0, w: 0.70710707}
+  m_LocalPosition: {x: -0, y: 0, z: -0.0661}
+  m_LocalScale: {x: 1.2710999, y: 1.2711, z: 2.088163}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3775595237150704458}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!114 &2094138531499478368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8487712889449467816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44853c3691efefe4ca9ee78a817f4c92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Frauma.Core.Runtime::Frauma.Core.Lattice
+  size: {x: 0.3, y: 0.1, z: 0.3}
+  resolution: {x: 5, y: 2, z: 5}
+  interpolation: 2
+  offsets:
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.047989592, y: 0.000000011175871, z: 0.000000923872}
+  - {x: -0.000000016996637, y: -0.09180565, z: -0.000000029802322}
+  - {x: -0.044160396, y: 0.000000011175871, z: 0.000000059604645}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.04798955, y: 0.000000011175871, z: 0.0000006854534}
+  - {x: 0.000000042608008, y: -0.09180565, z: -0.00000017881393}
+  - {x: -0.044160336, y: 0.000000011175871, z: 0.0000001937151}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.04798963, y: 0.000000011175871, z: 0.00000081182077}
+  - {x: 0.000000023050234, y: -0.09180565, z: 0.000000173226}
+  - {x: -0.044160433, y: 0.000000011175871, z: 0.00000037953353}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.047989268, y: 0.000000011175871, z: -0.0000004917383}
+  - {x: 0.000000088242814, y: -0.09180565, z: 0.000000007450581}
+  - {x: -0.04416035, y: 0.000000011175871, z: 0.0000005066395}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.047989283, y: 0.000000011175871, z: 0.000000044703484}
+  - {x: 0.00000005378388, y: -0.09180565, z: 0.00000035762787}
+  - {x: -0.044160172, y: 0.000000011175871, z: 0.0000009834766}
+  - {x: 0, y: 0, z: 0}
+  offsetsResolution: {x: 5, y: 2, z: 5}
+--- !u!1001 &3742247887044289697
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -8.868
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.036
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -4.237
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9238797
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.38268322
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8068073526183931155, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8068073526183931155, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -3662527226670429535, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -3662527226670429535, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_Name
+      value: ResidenceDoor
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7045639505546294413}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1949413709502487605}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -4264336997044707946}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4195651055644585444}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9176474847920694073}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4872672392099292273}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 912840246789056116}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6923964843966134729}
+    - targetCorrespondingSourceObject: {fileID: -8068073526183931155, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8620773806749194584}
+  m_SourcePrefab: {fileID: 100100000, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+--- !u!1 &2587128318468421196 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8068073526183931155, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+  m_PrefabInstance: {fileID: 3742247887044289697}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &8620773806749194584
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2587128318468421196}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.2880468, y: 1.992795, z: 0.06}
+  m_Center: {x: 0.0000027418134, y: 0.80571246, z: -0.000000029802383}
+--- !u!4 &3775595237150704458 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+  m_PrefabInstance: {fileID: 3742247887044289697}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &4552659224784935408 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ea333a3a5281b4a40b705e7076cb36e0, type: 3}
+  m_PrefabInstance: {fileID: 3742247887044289697}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-4264336997044707946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4552659224784935408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f34d7a5268557d4d936bf81ebb2aea1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Frauma.Sinek.Runtime::Frauma.Sinek.DraggableAffector
+  focusPoint: {fileID: 0}
+  flyWatchlist: []
+  bounds: {fileID: 0}
+  activationDistance: 4
+  flyCountRequired: 0
+  importance: 0
+  modifierOverride:
+    targetMultiplier: 0
+  OnAffectorActivate:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.FlyController, Frauma.Sinek.Runtime
+        m_MethodName: SetCeilingHeight
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 1.85
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.SplineMarker, Frauma.Sinek.Runtime
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 9176474847920694073}
+        m_TargetAssemblyTypeName: UnityEngine.Rigidbody, UnityEngine
+        m_MethodName: set_mass
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 35
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.FlyController, Frauma.Sinek.Runtime
+        m_MethodName: FreezeXAxis
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.VCamController, Frauma.Sinek.Runtime
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  OnAffectorDeactivate:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.FlyController, Frauma.Sinek.Runtime
+        m_MethodName: SetCeilingHeight
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 3.3
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.SplineMarker, Frauma.Sinek.Runtime
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 9176474847920694073}
+        m_TargetAssemblyTypeName: UnityEngine.Rigidbody, UnityEngine
+        m_MethodName: set_mass
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 290
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.FlyController, Frauma.Sinek.Runtime
+        m_MethodName: FreezeXAxis
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Frauma.Sinek.VCamController, Frauma.Sinek.Runtime
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+  OnInsufficientFlies:
+    m_PersistentCalls:
+      m_Calls: []
+  OnFliesEnter:
+    m_PersistentCalls:
+      m_Calls: []
+  OnFliesExit:
+    m_PersistentCalls:
+      m_Calls: []
+  surfaceSampler:
+    sampleMode: 1
+    sampleCollider: {fileID: 4195651055644585444}
+    sampleZone: {fileID: 0}
+    sampleHeight: 1
+  hintSettings:
+    hintPoint: {fileID: 3775595237150704458}
+    hintOffset: {x: 0.2, y: 0.4, z: 0.2}
+    hintAppearMultiplier: 1
+    hintDisappearMultiplier: 1.2
+  dragMode: 0
+  dragSettings: {fileID: 11400000, guid: e05d68de1bf8efa4c89bf2a3654d2118, type: 2}
+  repositionTarget: 1
+--- !u!65 &4195651055644585444
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4552659224784935408}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.48624834, y: 0.0421672, z: 0.037963815}
+  m_Center: {x: 0.0004564233, y: 0.2194261, z: 0.010912057}
+--- !u!54 &9176474847920694073
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4552659224784935408}
+  serializedVersion: 5
+  m_Mass: 290
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 122
+  m_CollisionDetection: 0
+--- !u!114 &4872672392099292273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4552659224784935408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fccbde1e40e442e41b889078d037df99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Frauma.Core.Runtime::Frauma.Core.BoundingShape
+  shape: 1
+  center: {x: 0, y: 0, z: 0}
+  size: {x: 1, y: 1, z: 1}
+  radius: 1
+--- !u!136 &912840246789056116
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4552659224784935408}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 2
+  m_Radius: 0.02
+  m_Height: 0.5
+  m_Direction: 0
+  m_Center: {x: 0, y: 0.22, z: 0}
+--- !u!114 &6923964843966134729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4552659224784935408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c9c711f220a2464790d15b2868d3111, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Frauma.Sinek.Runtime::Frauma.Sinek.ResidenceDoor
+  downSfx: {fileID: 0}
+  impulseSource: {fileID: 0}
+  raycastSource: {fileID: 7045639505546294413}
+  isDown: 1
+  lastFrameDown: 1

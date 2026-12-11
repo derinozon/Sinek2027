@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c11df4b414bda4479499b360a60c79a, type: 3}
+  m_Name: RatWalkVAT_ClipData
+  m_EditorClassIdentifier: Assembly-CSharp::Frauma.Swarm.FraumaVATClipData
+  positionTexture: {fileID: 2800000, guid: 3f19d2b0ac672ac4aba1ce8c6a29e3ce, type: 2}
+  normalTexture: {fileID: 2800000, guid: 3ef2d34e1e58d014ab1b7ba85c24a8d3, type: 2}
+  vertexCount: 2035
+  totalFrames: 24
+  clips:
+  - name: RatWalk
+    startFrame: 0
+    frameCount: 24
+    fps: 30
+    loop: 1

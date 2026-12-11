@@ -1,0 +1,1211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<docs>
+
+  <member name="MouseFlyInput">
+    <summary>
+    Mouse driver. The cursor names a point in the world and the fly target moves smoothly to it.
+    </summary>
+    <remarks>
+    <para><b>Where the cursor points.</b> The fly target can only ever sit on the vertical surface
+    swept by the spline, so the cursor is resolved against exactly that surface via
+    <see cref="SplineManager.Raycast"/>. Fitting a flat plane to the spline instead - as the
+    original attempt did, using a plane anchored to the cart - is only correct where the spline
+    is straight, and the plane swings around as the cart rounds a corner, which makes the aim
+    point jump. Intersecting the real swept surface has neither problem.</para>
+
+    <para><b>Camera shake.</b> Absolute aiming reads the camera's pose, so shake would shake the
+    aim point too. The ray is therefore cast from a low-pass filtered copy of the camera pose:
+    shake is high frequency and gets rejected, while real camera moves (damped over ~1s) pass
+    through essentially untouched.</para>
+
+    <para><b>The camera must have slack.</b> This driver cannot work while the camera pins the fly
+    target to a fixed screen position, because then the mouse and the camera are both trying to
+    set the same quantity and the target slides toward the cursor forever without arriving. See
+    <c>CameraManager.useAimDeadZone</c>.</para>
+
+    <para>The cursor is virtual rather than the OS pointer, because gameplay locks the hardware
+    cursor (see <see cref="UIManager"/>) and a locked pointer reports no position, only
+    motion.</para>
+    </remarks>
+  </member>
+
+  <member name="SplineManager.Raycast">
+    <summary>
+    Intersects a ray with the vertical surface swept by the spline, which is exactly the
+    surface the fly target can reach.
+    </summary>
+    <remarks>
+    Solved top-down. Flattened onto the XZ plane that swept surface is just the spline curve
+    itself, so this reduces to a 2D ray/polyline intersection - and because the ray parameter
+    is shared between the flattened and the full 3D ray, the height falls straight out of it.
+    A flat plane fitted to the spline is only correct where the spline is straight; this is
+    correct through corners too.
+    </remarks>
+  </member>
+
+  <member name="SplineFollower.Crosses">
+    <summary>
+    True if moving <c>delta</c> from <c>from</c> passes over <c>point</c>, landing on it included.
+    </summary>
+    <remarks>
+    <c>delta</c> must come from <see cref="SplineManager.SplineDelta"/>, which already takes the
+    short way round a closed spline. The distance to the point is then measured in the direction
+    of travel modulo 1, so crossing the 0/1 seam of a closed spline works like any other crossing.
+    On an open spline this reduces to the plain <c>from &lt; point &lt;= from + delta</c> test.
+    </remarks>
+  </member>
+
+  <member name="SplineFollower.HandleContinuousEvent">
+    <summary>
+    Fires a continuous marker's enter/exit events from the follower's own record of whether it was
+    inside the zone last frame, rather than from last frame's position.
+    </summary>
+    <remarks>
+    <para>The zone only counts as occupied while the marker is active. Disabling it with the follower
+    inside therefore fires <c>OnDeactivate</c>, and enabling it fires <c>OnActivate</c>, so the
+    listeners are never left in the zone's state.</para>
+
+    <para>The record starts out empty, so a follower that starts inside a zone fires <c>OnActivate</c>
+    on its first frame. The same applies to a teleport via <see cref="SplineFollower.MovePosition"/>:
+    entering or leaving a zone that way fires the matching event on the next frame.</para>
+
+    <para>Zones are bounded by the lower and upper of their two positions, so a zone cannot straddle
+    the 0/1 seam of a closed spline.</para>
+    </remarks>
+  </member>
+
+  <member name="FraumaVATBaker">
+    <summary>
+    Bakes one or more AnimationClips sampled from a SkinnedMeshRenderer into a
+    vertex animation texture (VAT) strip: a Texture2D of absolute object-space
+    vertex positions (optionally also a normal texture), a UV2-mapped static
+    mesh, and a FraumaVATClipData asset describing the row layout of each clip.
+    </summary>
+    <remarks>
+    Design notes, fixing issues found in this project's two earlier VAT tools:
+
+    <para>- Vertex correspondence is carried via a baked UV2 column index, not
+    SV_VertexID. SV_VertexID resets per submesh draw call, so it silently
+    scrambles the animation on any mesh with more than one material/submesh.
+    UV2 is correct regardless of submesh count.</para>
+
+    <para>- Positions are stored as absolute float values directly in a native
+    Texture2D asset (RGBAFloat/RGBAHalf), not re-normalised into 0..1 and
+    encoded to an 8-bit PNG. That removes both the quantisation banding an
+    8-bit encode causes and the need for a shader-side min/max "Bounds"
+    unpack. It also means there is no TextureImporter to silently revert
+    filter/wrap mode on a later reimport - filterMode/wrapMode are set
+    directly on the asset and are not importer-driven for a native asset.</para>
+
+    <para>- The GameObject hierarchy's pose is restored via Undo after baking. The
+    Livestream/VATBaker.cs prototype only restored the root transform, which
+    left every bone posed at the last sampled frame.</para>
+
+    <para>- Looping clips are sampled across [0, length) (excluding the endpoint) so
+    the wrap-around frame isn't a duplicate of frame 0 - a duplicated frame
+    reads as a one-frame hitch every loop. One-shot clips are sampled across
+    [0, length] inclusive so the last pose is exact.</para>
+    </remarks>
+  </member>
+
+  <member name="UnityEventValidator">
+    <summary>
+    Scans scenes and prefabs for UnityEvent persistent calls whose target or method no longer
+    resolves. Unity resolves these by string at deserialization, so a renamed method breaks them
+    with no compile error and no runtime log. This turns that silent breakage into something
+    visible (and, on build, fatal).
+    </summary>
+  </member>
+
+  <member name="TiltShift">
+    <summary>
+    Volume override for a screen-space tilt-shift effect. Keeps a horizontal band of the image
+    sharp and blurs everything above/below it, producing the classic "miniature" look. Holds the
+    settings only; <see cref="TiltShiftFeature"/> renders it.
+    </summary>
+    <remarks>
+    Setup:
+    <para>1. Add this component to a Volume (Add Override > Post-processing/Custom/Tilt Shift).</para>
+    <para>2. The URP renderer (<c>Settings/GraphicsSettings/URP/SinekRenderer.asset</c>) needs a
+    <see cref="TiltShiftFeature"/>. Without it the override does nothing.</para>
+    <para>The effect is active while <c>intensity</c> is above 0.</para>
+    </remarks>
+  </member>
+
+  <member name="TiltShiftFeature">
+    <summary>
+    URP renderer feature that draws the <see cref="TiltShift"/> volume override.
+    </summary>
+    <remarks>
+    <para>Each camera with post-processing on gets one pass after URP's own post-processing (the
+    slot HDRP's "After Post Process" custom post process used). The pass reads the blended
+    <see cref="TiltShift"/> values from the volume stack, blits the camera colour through
+    <c>Hidden/Shader/TiltShift</c> into a new texture and makes that the camera colour. It skips
+    cameras whose intensity is 0 and frames where the colour target is the back buffer.</para>
+    <para><c>shader</c> is serialized on the renderer asset so the shader is included in builds
+    without adding it to Always Included Shaders. If it is empty, the feature falls back to
+    <c>Shader.Find</c>.</para>
+    </remarks>
+  </member>
+
+  <member name="VATBenchmark">
+    <summary>
+    Spawns three uniform grids of instances, all stacked at the same location, so
+    their runtime cost can be compared under identical conditions:
+    <para>- AnimatorGroup: prefab instances driven by a normal Animator component.</para>
+    <para>- VATGroup: prefab instances animated via a Vertex Animation Texture, each its
+    own GameObject.</para>
+    <para>- InstancedGroup: the same VAT mesh drawn with Graphics.RenderMeshInstanced -
+    no per-instance GameObjects at all.</para>
+    </summary>
+    <remarks>
+    Assign animatorPrefab and vatPrefab in the Inspector; each is fully responsible
+    for playing its own animation once spawned (Animator autoplay / a self-driving
+    VAT script on the prefab). Assign instancedMesh/instancedMaterial and the clip
+    frame range/fps (see the VATClipData asset) to drive the third group. Isolate any
+    single group at runtime to read its FPS alone.
+    </remarks>
+  </member>
+
+  <member name="BoundingShape">
+    <summary>
+    An oriented box or sphere volume attached to a Transform, used to test whether a world
+    point is inside it.
+    </summary>
+    <remarks>
+    <para>Deliberately not built on <c>Bounds</c> or a <c>Collider</c>. <c>Bounds</c> is
+    axis-aligned and cannot express a rotated box at all, and
+    <c>Collider.ClosestPoint(p) == p</c> costs a managed-to-native call plus a float equality
+    per test - far too much for the hundreds of fly-versus-affector tests run every frame in
+    <c>AffectorManager</c>. Oriented-box point containment is a handful of float compares once
+    the point is rotated into local space, so it is written out directly.</para>
+
+    <para><b>Why the derived values are cached.</b> The cost of a containment test is not the
+    arithmetic, it is reading the Transform: <c>lossyScale</c> walks the parent chain and
+    decomposes matrices, and <c>rotation</c> is another native round trip. Both are constant
+    across every point tested against the same shape, so <see cref="BoundingShape.Refresh"/>
+    computes the world centre, inverse rotation, scaled half extents and squared radius once
+    and the per-point test reads only cached fields.</para>
+    </remarks>
+  </member>
+
+  <member name="BoundingShape.Refresh">
+    <summary>
+    Recomputes the cached world-space values derived from the Transform and the shape fields.
+    </summary>
+    <remarks>
+    Called automatically by <see cref="BoundingShape.ContainsPoint"/> at most once per frame,
+    so callers normally never touch it. Call it explicitly only when the shape or its Transform
+    moves and must be tested again within the same frame - for example from a physics step,
+    since <c>FixedUpdate</c> can run several times per rendered frame.
+    </remarks>
+  </member>
+
+  <member name="BakeEmissiveController">
+    <summary>
+    Shows every <c>BakeEmissive</c> renderer while a lighting bake runs, then hides them again
+    once it completes, so the fake emissive spheres only exist for the bake.
+    </summary>
+    <remarks>
+    Generate Lighting is handled through the <c>Lightmapping.bakeStarted</c>/<c>bakeCompleted</c>
+    events. A single reflection probe is handled through the "Bake With Emissives" context entry
+    on the component, because <c>Lightmapping.BakeReflectionProbe</c> is synchronous and does not
+    raise those events, so the emissives are toggled around the call by hand.
+    </remarks>
+  </member>
+
+  <member name="RoomGraph">
+    <summary>
+    The room layout for one level: a set of rooms (nodes) and the adjacency between them (edges),
+    stored as a project asset and authored in the Room Graph window.
+    </summary>
+    <remarks>
+    <para><b>Why an asset, not the scene.</b> A ScriptableObject cannot serialize a reference to a
+    scene GameObject - Unity nulls it on reload - so the graph deliberately holds no scene
+    references at all. It stores only topology and per-room data (a stable <c>guid</c>, a display
+    name, the editor position, its 3D bounds, and an editor-only thumbnail stripped from player
+    builds). The scene side connects to it in the
+    opposite direction: each <see cref="Room"/> holds a node <c>guid</c> and resolves the graph
+    through the <see cref="LevelManager"/>'s <see cref="LevelData"/>. That is the only allowed
+    direction, and it is what lets the layout live as a reusable, version-controlled asset.</para>
+
+    <para><b>Adjacency is undirected.</b> Edges carry two node guids with no direction; the runtime
+    only ever asks "what is adjacent to X". <see cref="Build"/> expands the edge list into a guid
+    lookup and a neighbor map once (at level start), so <see cref="Neighbors"/> is allocation-free
+    afterwards. This replaced an older per-room left/right/up/down string scheme whose direction
+    was never actually used by the culling. Each edge also records which side of each node it leaves
+    from and arrives at (<c>PortSide</c>), but that is purely so the editor redraws the map the way
+    it was laid out; the runtime ignores it.</para>
+    </remarks>
+  </member>
+
+  <member name="RoomOcclusion">
+    <summary>
+    Shows the current room (optionally plus its neighbors) and hides the rest, driving visibility
+    from a <see cref="RoomGraph"/> for topology and the scene's <see cref="Room"/> components
+    for the actual objects to toggle.
+    </summary>
+    <remarks>
+    <para>A plain C# class owned and driven by <see cref="LevelManager"/>, which calls
+    <see cref="Initialize"/> in <c>Start</c> and passes the <see cref="RoomGraph"/> from its
+    <see cref="LevelData"/>. Topology comes from that graph; the objects to enable and disable come
+    from the <see cref="Room"/> instances in the scene, collected once at initialization and keyed by
+    node guid. The two are matched by guid, never by a direct reference, because an asset cannot point
+    back into a scene.</para>
+
+    <para>Rooms are entered by guid via <see cref="EnterRoom"/> / <see cref="ExitRoom"/>, normally
+    called through <c>Room.Enter</c> / <c>Room.Exit</c> from a trigger so the guid
+    never has to be wired by hand. Because rooms are discovered at initialization, a <see cref="Room"/>
+    must sit on an object that stays active - it toggles its listed content, not itself.</para>
+    </remarks>
+  </member>
+
+  <member name="Room">
+    <summary>
+    The scene-side half of the room system: marks a GameObject as belonging to one room in a
+    <see cref="RoomGraph"/> and lists the objects that room shows or hides.
+    </summary>
+    <remarks>
+    It stores only the <c>guid</c> of its node; the <see cref="RoomGraph"/> itself comes from the
+    <see cref="LevelManager"/>'s <see cref="LevelData"/>, so the inspector dropdown reads the graph
+    from the scene's LevelManager rather than a per-instance reference. Place it on a room root that
+    is never toggled off, and put the room's content in the <c>objects</c> list;
+    <see cref="RoomOcclusion"/> calls <see cref="SetContentActive"/> to reveal or cull that content.
+    <see cref="Enter"/> / <see cref="Exit"/> are the trigger-friendly entry points that report the
+    room change to the occlusion manager by guid.
+    </remarks>
+  </member>
+
+  <member name="LevelDataExporter">
+    <summary>
+    Editor menu command (Frauma > Export Level Bounds) that writes each <see cref="LevelData"/>
+    asset's floor/ceiling and every <see cref="RoomGraph"/> node's 3D bounds to LevelBounds.txt in
+    the project root, for external plotting.
+    </summary>
+  </member>
+
+  <member name="RoomGraphWindow">
+    <summary>
+    GraphView editor for a <see cref="RoomGraph"/> asset: add rooms, drag edges to connect adjacent
+    rooms (left/right horizontally, top/bottom vertically for a spatial map), rename them, and mark
+    the start room. Double-click a Room Graph asset to open it.
+    </summary>
+    <remarks>
+    Editor-only (it lives in the Editor assembly and uses <c>UnityEditor.Experimental.GraphView</c>,
+    which must never be referenced from runtime code). It edits the plain serialized data on the
+    asset in place - node positions, names, types, and the undirected edge list - and marks the
+    asset dirty on every change; the runtime never touches this window or GraphView.
+    </remarks>
+  </member>
+
+  <member name="BoundingShape.ContainsPoint">
+    <summary>
+    Returns whether a world-space point lies inside the volume. Points exactly on the surface
+    count as inside.
+    </summary>
+    <remarks>
+    Refreshes the cached Transform-derived values on the first call of each frame; see
+    <see cref="BoundingShape.Refresh"/> for when that is not enough. The box test rotates the
+    point into the shape's local space using the conjugate of the Transform rotation, which is
+    its inverse for the unit quaternions a Transform always yields, and compares against the
+    half extents. The sphere test compares squared distances so it needs no square root.
+    </remarks>
+  </member>
+
+  <member name="MeshDeformer">
+    <summary>
+    Deforms the vertices of a set of MeshFilters against a <see cref="BoundingShape"/> on the
+    CPU. <c>Push</c> moves vertices inside the shape out to its surface, for example to squash a
+    prop under a falling door. <c>Pull</c> moves vertices outside the shape, within
+    <c>pullDistance</c> of its surface, onto that surface.
+    </summary>
+    <remarks>
+    <para>Each target's original mesh is backed up in <c>originalMeshes</c> the first time it is
+    deformed, and deformation always starts from that original, so repeated calls do not
+    accumulate. Deformed copies are assigned through <c>sharedMesh</c> and reused between calls;
+    the shared asset itself is never written to.</para>
+    <para>Each vertex moves toward its target by <c>strength</c> (0 leaves the mesh untouched,
+    1 moves it all the way), so a tween can animate the deformation. With <c>realtime</c>
+    enabled, <see cref="MeshDeformer.Deform"/> runs every frame in <c>Update</c>, following the
+    shape as it moves; it only allocates on the first call per target. Pull also fades
+    linearly to zero at <c>pullDistance</c>, so there is no visible step where the effect
+    ends.</para>
+    <para>Pushed box vertices exit through the nearest face, sphere vertices radially. Normals are kept
+    from the original mesh so hard edges survive. Original meshes must have Read/Write enabled
+    in their import settings for this to work in a build.</para>
+    </remarks>
+  </member>
+
+  <member name="MeshDeformer.Deform">
+    <summary>
+    Rebuilds every target's deformed mesh from its backed-up original against the current
+    position of the shape and assigns it to the target.
+    </summary>
+  </member>
+
+  <member name="MeshDeformer.Revert">
+    <summary>
+    Reassigns every target's backed-up original mesh.
+    </summary>
+  </member>
+
+  <member name="FlyRenderer">
+    <summary>
+    Draws the flies under a <see cref="FlyManager"/> with GPU instancing instead of one
+    MeshRenderer per fly. A plain serializable class the manager owns and ticks from LateUpdate;
+    the <c>mode</c> enum selects how much is instanced.
+    </summary>
+    <remarks>
+    <para><b>Fly visuals.</b> Each fly's GFX node renders the base model; the GFX children render
+    the brush strokes, frame-swapped per fly by <c>FlyAnimator</c>. The three modes:
+    <c>None</c> leaves everything to Unity's MeshRenderers. <c>Strokes</c> turns off the GFX
+    children (so the strokes stop rendering) and draws the strokes instanced, while the base model
+    stays a normal MeshRenderer. <c>All</c> turns off the whole GFX and draws both the base model
+    and the strokes instanced.</para>
+
+    <para><b>Stroke animation.</b> Instancing shares one mesh per draw, so the per-fly stroke frame
+    is replaced by a single stroke mesh chosen at random from the assigned array on a
+    <c>frameChangeRate</c> timer and drawn for every fly - the same swap FlyAnimator does, but
+    shared across the swarm rather than independent per fly.</para>
+
+    <para><b>Transforms.</b> The instance matrices use the fly's world position and lossy scale
+    with identity rotation, matching the runtime behaviour where the GFX node cancels the boid's
+    rotation every frame and renders axis-aligned. Per-child local offsets on the stroke meshes are
+    not reproduced.</para>
+
+    <para><b>When work happens.</b> The turn-off-and-resize pass only runs when the fly count
+    changes (spawn, add, kill, clear); every frame just refills the cached matrix array and issues
+    the batched draws. Because it turns visuals off rather than restoring them, switching
+    <c>mode</c> back down at runtime will not bring the MeshRenderers back - set it before play.</para>
+
+    <para><b>Fog shadows.</b> While its <see cref="FlyManager"/> is enabled, <c>DrawShadows</c> draws
+    the base model at <c>baseScale</c> for every fly into each shadowed
+    <see cref="FakeVolumetric"/>'s shadow map, with the same axis-aligned matrices, in every
+    <c>mode</c>. The strokes are left out, since only the body's size matters at that resolution. The
+    matrices are rebuilt from the transforms at render time into their own array, because the shared
+    array only holds the last draw's scale by then. A manager with no <c>baseMesh</c> casts no fog
+    shadow.</para>
+    </remarks>
+  </member>
+
+  <member name="SwarmAudio">
+    <summary>
+    Aggregate swarm buzz for a <see cref="FlyManager"/>: instead of one looping AudioSource per fly
+    (which Unity virtualizes past its real-voice cap into a muddy, comb-filtered subset), it models the
+    swarm as one texture with a position and a size - a single bed source plus a handful of accents,
+    driven by swarm statistics. Caps the swarm at ~1 + accentCount voices regardless of fly count.
+    </summary>
+    <remarks>
+    <para><b>Sources.</b> Built in <c>Start</c> under one child GameObject ("Swarm Audio Sources") so the
+    hierarchy stays uncluttered. The <c>bed</c> follows the swarm centroid and is the "there is a swarm
+    here" layer; each accent tracks one of the flies nearest the AudioListener, the "flies moving near me"
+    layer that gives motion and localization. All are looping sources repositioned/retuned each tick, never
+    spawned per event.</para>
+
+    <para><b>Drivers.</b> Once per throttled tick (<c>recomputeInterval</c>, ~15 Hz at 60 fps) a single
+    O(n) pass over the flies computes: centroid (bed position), count (volume up to
+    <c>flyCountForFullVolume</c>), average speed (pitch/agitation over <c>speedForMaxPitch</c>), bounds
+    spread (bed spatial blend, tight to diffuse). The pass allocates nothing - it accumulates into locals
+    and fixed scratch arrays. Every frame the audible values lerp toward those targets so the coarse tick
+    rate does not zipper the volume/pitch/position.</para>
+
+    <para><b>Coexistence.</b> With <c>stripFlySources</c> on it destroys the per-fly AudioSources so the
+    aggregate replaces them (not reversible within a play session). The per-fly buzz code guards its
+    sources against null, so the per-fly system stays fully functional when this component is not active -
+    run without it to A/B the two systems. Speed is read from each fly's Rigidbody, position from the
+    boid's cached <c>position</c> field.</para>
+    </remarks>
+  </member>
+
+  <member name="Lattice">
+    <summary>
+    A Maya/Blender-style lattice: a regular grid of handles (a cage) in this Transform's local
+    space, <c>Size</c> across with <c>Resolution</c> handles per axis. Moving handles deforms every
+    mesh whose <see cref="LatticeModifier"/> lists this lattice, smoothly interpolated from the
+    handles around each vertex.
+    </summary>
+    <remarks>
+    <para><b>Offsets, not positions.</b> Each handle stores its offset from its rest position on the
+    regular grid rather than an absolute position. All offsets zero is exactly no deformation, with
+    no bind step and nothing to drift; resizing the cage or moving the Transform does not fight the
+    stored data; and a resolution change resamples the old offset field at the new rest points (see
+    <see cref="Lattice.Resample"/>), so the shape survives it. The hidden <c>offsetsResolution</c>
+    records which grid the offsets are laid out for, which is how <c>OnValidate</c> can still
+    resample after the inspector has already overwritten <c>resolution</c>.</para>
+
+    <para><b>Interpolation.</b> <c>LinearSharp</c> is trilinear over the 8 handles of the cell:
+    continuous, but the slope jumps at cell borders, which shows as creases in the shading.
+    <c>LinearSmooth</c> runs <c>t</c> through smoothstep first, so the slope is zero at the borders
+    and the creases go at the same cost, with a slightly "sticky" feel at the borders.
+    <c>Cubic</c> is Catmull-Rom over the 4x4x4 neighbouring handles: smooth everywhere and still
+    passing exactly through the handles, at the price of slight overshoot. Past the outer layer the
+    missing neighbours repeat the edge offset. See <see cref="LatticeSolver"/>.</para>
+
+    <para><b>Change tracking.</b> Every change - handle edits, <c>Size</c>, <c>Interpolation</c>,
+    <see cref="Lattice.Resample"/>, and inspector edits and undo (both run <c>OnValidate</c>) - bumps
+    an internal version, which is how modifiers skip frames where nothing changed. That is why
+    size, resolution and interpolation are properties rather than public fields. Writing the offset
+    a handle already has is not a change, so a driver can write the same values every frame for
+    free.</para>
+
+    <para><b>Native mirror.</b> The offsets are copied into a persistent <c>NativeArray</c> for the
+    Burst jobs only when the version has moved, and it is disposed in <c>OnDisable</c>. The
+    component is <c>[ExecuteAlways]</c> so that disposal also happens in edit mode, where the
+    preview creates the mirror.</para>
+
+    <para>The gizmo draws the deformed cage with a small cube per handle, and while selected the
+    undeformed cage faintly. Handles are edited in the Scene view through
+    <see cref="LatticeEditor"/>. <c>Resolution</c> is clamped to 2-16 handles per axis.</para>
+    </remarks>
+  </member>
+
+  <member name="Lattice.Size">
+    <summary>
+    The cage's extent in local units. Each component is clamped to a small positive minimum, since
+    the solver divides by it.
+    </summary>
+  </member>
+
+  <member name="Lattice.Interpolation">
+    <summary>
+    How offsets are interpolated between handles. See the <see cref="Lattice"/> remarks.
+    </summary>
+  </member>
+
+  <member name="Lattice.Resolution">
+    <summary>
+    Handles per axis, 2 to 16. Read-only here because changing it has to resample the offsets; use
+    <see cref="Lattice.Resample"/>, or edit it in the inspector.
+    </summary>
+  </member>
+
+  <member name="Lattice.GetHandleOffset">
+    <summary>
+    Returns the local-space offset of the handle at grid coordinates <c>coords</c> from its rest
+    position. Coordinates outside <c>Resolution</c> throw.
+    </summary>
+  </member>
+
+  <member name="Lattice.SetHandleOffset">
+    <summary>
+    Sets the local-space offset of the handle at <c>coords</c> from its rest position. Writing the
+    offset the handle already has is not a change, so modifiers do not redeform for it.
+    </summary>
+  </member>
+
+  <member name="Lattice.GetRestPosition">
+    <summary>
+    Returns the undeformed local position of the handle at <c>coords</c> on the regular grid.
+    </summary>
+  </member>
+
+  <member name="Lattice.GetHandlePosition">
+    <summary>
+    Returns the deformed local position of the handle at <c>coords</c>: its rest position plus its
+    offset.
+    </summary>
+  </member>
+
+  <member name="Lattice.SetHandlePosition">
+    <summary>
+    Moves the handle at <c>coords</c> to a local position, stored as the offset from its rest
+    position.
+    </summary>
+  </member>
+
+  <member name="Lattice.GetHandleWorldPosition">
+    <summary>
+    Returns the deformed world position of the handle at <c>coords</c>.
+    </summary>
+  </member>
+
+  <member name="Lattice.SetHandleWorldPosition">
+    <summary>
+    Moves the handle at <c>coords</c> to a world position.
+    </summary>
+  </member>
+
+  <member name="Lattice.ResetHandles">
+    <summary>
+    Sets every handle offset back to zero, which removes the deformation.
+    </summary>
+  </member>
+
+  <member name="Lattice.Resample">
+    <summary>
+    Changes the resolution (clamped to 2-16 per axis) while keeping the shape: each new handle takes
+    the offset the old lattice produced at its rest position, sampled with the current
+    interpolation. The shape is kept as closely as the new grid allows.
+    </summary>
+  </member>
+
+  <member name="LatticeSolver">
+    <summary>
+    The lattice maths as pure static functions on <c>Unity.Mathematics</c> types and
+    <c>NativeArray</c>s, so the same code runs inside the Burst job
+    (<see cref="LatticeDeformJob"/>) and on the main thread (<see cref="Lattice.Resample"/>).
+    </summary>
+    <remarks>
+    <para>A lattice-local point maps to grid coordinates
+    <c>g = (p / size + 0.5) * (resolution - 1)</c>; the integer part picks the cell and the fraction
+    <c>t</c> is the position inside it. Classic Sederberg-Parry FFD (Bernstein polynomials) is
+    deliberately not used: every handle would affect every vertex and the polynomial degree would
+    grow with the resolution, whereas these kernels only read the 8 (linear) or 64 (cubic) handles
+    around the point.</para>
+
+    <para><b>Derivatives.</b> Every mode also returns the exact derivative of the offset with respect
+    to the point, differentiated analytically through its own kernel: differences of corner offsets
+    for trilinear, times <c>6t(1-t)</c> for smoothstep, and the Catmull-Rom weight derivatives for
+    cubic, each scaled by <c>(resolution - 1) / size</c>. The job turns it into the Jacobian for
+    normals and tangents. All three were checked against central finite differences when
+    written.</para>
+
+    <para><b>Outside the cage.</b> A point is evaluated at its nearest point on the cage, so with
+    <c>global</c> on the border offsets carry on outward unchanged. With <c>global</c> off the result
+    fades to zero over <c>falloff</c> (a smoothstep of the distance to the cage, in lattice-local
+    units), and <see cref="LatticeSolver.Sample"/> returns false beyond it so untouched vertices are
+    skipped entirely. The derivative accounts for both the clamping and the fade.</para>
+    </remarks>
+  </member>
+
+  <member name="LatticeSolver.Sample">
+    <summary>
+    Samples the offset field at a lattice-local <c>point</c>. Returns false when the point lies
+    outside the cage and beyond <c>falloff</c>, which only happens with <c>global</c> off. Otherwise
+    writes the interpolated <c>offset</c> and its <c>derivative</c> with respect to the point, whose
+    columns are the derivatives along x, y and z. <c>offsets</c> is indexed
+    <c>x + (y + z * resolution.y) * resolution.x</c>.
+    </summary>
+  </member>
+
+  <member name="LatticeDeformJob">
+    <summary>
+    Applies one lattice to a mesh's working position, normal and tangent arrays in place.
+    <see cref="LatticeModifier"/> chains one per lattice, so each reads the previous one's output.
+    </summary>
+    <remarks>
+    <para>Positions go from mesh-local to lattice-local through <c>toLattice</c>
+    (lattice worldToLocal times mesh localToWorld, built once per frame), and the sampled offset
+    comes back as a vector through the linear part of <c>fromLattice</c>:
+    <c>p' = p + from * offset</c>. Adding the displacement instead of round-tripping the point keeps
+    an all-zero lattice exactly lossless.</para>
+
+    <para><b>Normals and tangents.</b> In mesh space the deformation's Jacobian is
+    <c>J = I + from * dOffset/dPoint * to</c>. Tangents transform as vectors,
+    <c>normalize(J * t)</c>, keeping <c>w</c>. Normals use the cofactor matrix,
+    <c>normalize(cof(J) * n)</c>: the inverse transpose up to a scale the normalize removes, built
+    from three cross products of J's columns, with no inverse and no determinant. Existing split
+    normals are transformed rather than recalculated, so hard edges survive.</para>
+    </remarks>
+  </member>
+
+  <member name="LatticeBlendJob">
+    <summary>
+    Blends the deformed arrays back toward the rest mesh by <c>strength</c>, times the vertex colour
+    channel <c>channel</c> (0-3) when it is not negative. Positions are lerped; normals and tangents
+    are lerped and renormalised. Only scheduled when strength is below 1 or a mask is active.
+    </summary>
+  </member>
+
+  <member name="LatticeModifier">
+    <summary>
+    Deforms this GameObject's MeshFilter with one or more <see cref="Lattice"/>s, applied in list
+    order with each reading the previous one's output. Runs as Burst jobs on the CPU and previews
+    live in edit mode.
+    </summary>
+    <remarks>
+    <para><b>The mesh swap.</b> <c>OnEnable</c> backs up the MeshFilter's mesh in
+    <c>originalMesh</c>, reads its positions, normals, tangents and colours once through
+    <c>Mesh.AcquireReadOnlyMeshData</c>, and assigns a working copy; <c>OnDisable</c> puts the
+    original back and destroys the copy. Two lessons from <see cref="MeshDeformer"/> are built in.
+    The working copy is <c>HideFlags.DontSave</c>, because a deformed clone once got saved into
+    DEMO.unity, became the "original", and broke every deform after it. And a mesh is only accepted
+    as the original if it is a mesh asset (<c>EditorUtility.IsPersistent</c> in the editor) and not a
+    DontSave mesh; a rejection is logged once, not every frame. The price of DontSave is that a scene
+    saved with the modifier enabled stores an empty mesh on the MeshFilter, which <c>OnEnable</c>
+    fills back in from <c>originalMesh</c> - the same path that makes toggling the component restore
+    the mesh cleanly. If something else assigns a different mesh to the MeshFilter while the
+    modifier is enabled, the modifier adopts it as the new original.</para>
+
+    <para><b>Read/Write.</b> The original must have Read/Write enabled in its import settings, as a
+    build needs anyway. Otherwise an error names the mesh and nothing is deformed; re-enable the
+    modifier after changing the setting.</para>
+
+    <para><b>When it updates.</b> Each <c>LateUpdate</c> compares everything the result depends on -
+    each lattice's version, whether it is active, and its lattice-from-mesh matrix, plus
+    <c>strength</c>, <c>maskMode</c>, <c>applyMethod</c>, <c>global</c> and <c>falloff</c> - and only
+    redeforms when something changed. The relative matrix is compared instead of
+    <c>transform.hasChanged</c>, a shared flag that the first of several modifiers on one lattice
+    would clear for the rest; it also means a lattice parented under its mesh costs nothing while
+    the whole object moves. In play mode <c>updateMode</c> gates this further: <c>WhenVisible</c>
+    skips renderers no camera sees, and <c>Manual</c> only updates after
+    <see cref="LatticeModifier.RequestUpdate"/>. Edit mode always updates live, since previewing is
+    the point there. Move handles from <c>Update</c> so the change lands in the same frame.</para>
+
+    <para><b>Blending and scope.</b> The final position is
+    <c>lerp(rest, deformed, strength * mask)</c>, where the mask is 1 or one vertex colour channel; a
+    mesh without vertex colours logs a warning once and stays unmasked. With <c>global</c> off,
+    vertices outside a lattice's cage are untouched unless they are within <c>falloff</c>
+    (lattice-local units) of it, where the effect fades out; with it on, the border offsets carry on
+    outward. <c>PositionNormalTangent</c> also carries normals and tangents through the Jacobian
+    (see <see cref="LatticeDeformJob"/>); <c>Position</c> keeps the originals.</para>
+
+    <para>Only <c>OnEnable</c> allocates. Colliders do not follow the deformation.</para>
+    </remarks>
+  </member>
+
+  <member name="LatticeModifier.RequestUpdate">
+    <summary>
+    Forces a redeform on the next <c>LateUpdate</c>. In <c>Manual</c> mode this is the only way the
+    mesh updates during play; the other modes pick up changes on their own.
+    </summary>
+  </member>
+
+  <member name="LatticeEditor">
+    <summary>
+    Inspector and Scene view editing for <see cref="Lattice"/>.
+    </summary>
+    <remarks>
+    Click a handle to select it, Shift-click to add or remove one, or use Select All. While any
+    handle is selected the GameObject's own transform tool is hidden, and the current tool (W, E
+    or R) moves, rotates or scales the selected handles about their centroid instead, following the
+    Local/Global pivot rotation toggle. Every edit is undoable and goes through the lattice API, so
+    modifiers pick it up immediately; an edit-mode player loop update is queued so the preview does
+    not wait for the next scene change. Deselect the handles to get the normal transform tool
+    back.
+    </remarks>
+  </member>
+
+  <member name="FakeVolumetric">
+    <summary>
+    Fakes the volumetric fog a Spot or Point light would light (URP has no volumetric fog): a hull
+    mesh in the light's shape, drawn with the <c>Frauma/Core/FakeVolumetric</c> shader, which works out
+    per pixel how much of the light scatters toward the camera along the view ray.
+    </summary>
+    <remarks>
+    <para><b>What is baked.</b> <see cref="FakeVolumetric.Bake"/> reads the light's type, range, outer
+    and inner spot angle, colour, intensity and colour temperature, plus <c>cookie</c> and
+    <c>shadows</c>, and builds the hull mesh and the shader values from them. It runs in
+    <c>OnEnable</c> and from the inspector's Bake button, so later changes to the light, the cookie or
+    the shadows toggle - including runtime ones such as a flicker - only show after the next bake.
+    The fog follows the light's position and rotation every frame and, like the light, ignores scale.
+    <c>density</c> and <c>samples</c> are read live. The mesh is <c>HideFlags.DontSave</c>, so nothing is written into the
+    scene. Other light types log a warning and draw nothing.</para>
+
+    <para><b>Brightness.</b> It is what HDRP's volumetrics gave for the same light in fog with
+    isotropic scattering of <c>density</c> per metre, which is fog albedo divided by mean free path. The
+    light colour is <c>color.linear * intensity</c> times the colour temperature. URP's punctual light
+    intensity is the radiometric intensity divided by pi (URP lights skip Lambert's 1/pi, and its
+    lightmapper multiplies them by pi), so the shader multiplies by pi to get the scattered radiance back.
+    The project's light intensities already have the old HDRP camera exposure folded in (see
+    <c>Docs/URP_Migration.md</c>), so the result is on screen as bright as under HDRP; it is still
+    multiplied by URP's <c>GetCurrentExposureMultiplier()</c>, which always returns 1 in URP 17.7. Falloff uses the windowed inverse square and smooth inner/outer spot angle shared by HDRP and
+    URP. There is no extinction, anisotropy or global fog on top, and scene geometry casts no shadow
+    into it; only the casters under Shadows do.</para>
+
+    <para><b>Density.</b> The DEMO conversion set <c>density</c> to the old HDRP fog's albedo divided
+    by its mean free path (0.0311 per metre) times the light's HDRP volumetric multiplier. Only
+    realtime and mixed lights got one: HDRP never rendered fully baked lights at runtime, so they never
+    lit its volumetric fog. A light that only existed to light the fog (HDRP's affect diffuse and affect
+    specular both off) has its Light component disabled; the fog still reads its settings, since the
+    bake ignores whether the Light is enabled. <c>LightFlicker</c> dips <c>density</c> at runtime.</para>
+
+    <para><b>Drawing.</b> <c>Graphics.RenderMesh</c> is issued per camera from
+    <c>RenderPipelineManager.beginCameraRendering</c>, which URP raises before culling so the draw is
+    picked up, into URP's transparent forward pass (<c>UniversalForward</c>). The scene depth comes
+    from <c>_CameraDepthTexture</c>, so the URP asset must have the depth texture on and the renderer
+    must copy depth after opaques, not after transparents. There is deliberately no
+    MeshRenderer: the light needs no extra components, and a static light cannot bake the hull into
+    lightmaps as an opaque occluder. Preview cameras are skipped.</para>
+
+    <para><b>Shader.</b> The hull is convex and drawn back faces only with <c>ZTest Always</c>, so every
+    pixel it covers is shaded exactly once, also with the camera inside it. The view ray is clipped
+    against the range sphere, the spot cone and the scene depth, and the light is integrated along what
+    is left with <c>samples</c> equiangular samples (8 to 64, 8 by default): the inverse-square term is integrated exactly (an atan), so the
+    samples only average the smooth range and angle falloffs and there is no banding near the light.
+    Distances are clamped at 1 cm like the pipelines' punctual lights. The spot hull's side is widened so its
+    polygon encloses the round cone, which keeps the edge of a hard-edged spot exact.</para>
+
+    <para><b>Cookie.</b> <c>cookie</c> is projected over a Spot light's cone the way a spot cookie is
+    projected: the texture's square circumscribes the outer cone's circle, with x along the light's
+    right and y along its up, and its RGB tints the light, so the same texture on the Light lines up
+    with the fog. It is sampled bilinear and clamped at mip 0. Point lights ignore it and
+    the bake logs a warning. A cookie puts sharp detail along the view ray that 8 samples cannot
+    resolve, so with one assigned the samples are offset by a per-pixel fraction of the sample spacing
+    from interleaved gradient noise, which trades banding for noise; use 16 or more samples with a
+    cookie. On a camera with URP Temporal Anti-aliasing the noise cycles through 8 frames
+    (<c>Time.frameCount % 8</c>, passed per draw since URP exposes no TAA frame index to shaders), so
+    TAA averages it into clean shafts; on other cameras the index stays 0 and the noise is a fixed
+    dither. The cookie path is the <c>_COOKIE</c>
+    keyword, set on the material at bake and declared <c>multi_compile_local_fragment</c>: a
+    <c>shader_feature</c> variant would be stripped from builds, since the only material that enables
+    it is created at runtime.</para>
+
+    <para><b>Shadows.</b> With <c>shadows</c> on, a Spot light renders its own shadow map from
+    <c>RenderPipelineManager.beginContextRendering</c>, before any camera renders: a 1024 square
+    single-channel half-float texture over the same square as the cookie, holding per texel the
+    distance to the nearest caster divided by the range. It is cleared to 1, then everything subscribed
+    to <see cref="FakeVolumetric.OnDrawShadowCasters"/> draws into it, and min blending keeps the
+    nearest caster, so there is no depth buffer. Each sample along the view ray point-samples the map
+    and only counts if it is no farther from the light than the caster there, so a caster leaves a
+    dark shaft behind it. Those shafts are thin detail along the view ray, like a cookie's, so shadows
+    turn on the same jitter; expect to need 32 or 64 samples before they read cleanly. The fog writes
+    no motion vectors, so TAA ghosts a little behind moving casters. Point lights ignore
+    <c>shadows</c> and the bake logs a warning. The path is the <c>_SHADOWS</c> keyword, declared
+    <c>multi_compile_local_fragment</c> for the same reason as <c>_COOKIE</c>.</para>
+
+    <para><b>Material.</b> Each component creates its own <c>HideFlags.DontSave</c> material from the
+    shader with <c>Shader.Find</c> in <c>OnEnable</c> and destroys it in <c>OnDisable</c>, so there is
+    nothing to assign. The shadow map and the caster material (from
+    <c>Frauma/Core/FakeVolumetricShadowCaster</c>) are made the same way, but only while shadows are
+    baked on. <c>Shader.Find</c> only finds shaders that are in the build, which is why both shaders
+    live in a <c>Resources</c> folder: nothing in a scene references them. Move them out of there and
+    the fog or its shadows disappear in builds while still working in the editor.</para>
+    </remarks>
+  </member>
+
+  <member name="FakeVolumetric.OnDrawShadowCasters">
+    <summary>
+    Raised for every shadowed <see cref="FakeVolumetric"/> while its shadow map is bound, before the
+    cameras render. Subscribers record their shadow casters into the command buffer with the material
+    they are given.
+    </summary>
+    <remarks>
+    Draw with pass 0 of that material, instanced or not, for example
+    <c>cmd.DrawMeshInstanced(mesh, 0, material, 0, matrices, count)</c>. The pass reads nothing but the
+    object-to-world matrix, so any mesh works and the caster's own material, skinning and vertex
+    animation are ignored. It runs after <c>LateUpdate</c>, so reading transforms gives this frame's
+    positions. Subscribe in <c>OnEnable</c> and unsubscribe in <c>OnDisable</c>. The field is reset on
+    entering and exiting Play mode, since domain reload is off.
+    </remarks>
+  </member>
+
+  <member name="FakeVolumetric.Bake">
+    <summary>
+    Rebuilds the hull mesh and the shader values from the light's current settings. Does nothing
+    while the component is disabled, since enabling it bakes anyway.
+    </summary>
+  </member>
+
+  <member name="FakeFog">
+    <summary>
+    An unlit ground fog filling this Transform's unit box (size it with the scale), densest at the
+    bottom face and thinning linearly to nothing at the top face, drawn with the
+    <c>Frauma/Core/FakeFog</c> shader. Not affected by lights.
+    </summary>
+    <remarks>
+    <para><b>Shader.</b> Same approach as <see cref="FakeVolumetric"/>: the box is drawn back faces
+    only with <c>ZTest Always</c>, and each view ray is clipped to the box (a slab test in object
+    space) and to the scene depth. The ray is taken into object space without renormalising its
+    direction, so distances along it stay in world units and <c>density</c> is extinction per world
+    metre at the bottom face. Because density is linear in height and height is linear along the ray,
+    the optical depth is exact as the segment length times the density at its midpoint, so there is no
+    sampling loop. The result is blended as <c>fog * (1 - T) + scene * T</c> with transmittance
+    <c>T = exp(-depth)</c>, leaving the destination alpha untouched.</para>
+
+    <para><b>Colour.</b> <c>color</c> is written straight into the camera colour as radiance, so it is
+    not lit by anything. The DEMO ground fog's colour is an estimate made when converting from HDRP's
+    lit Local Volumetric Fog: fog albedo times the mean of the old lightmaps times the old camera
+    exposure. Tune it by eye. The side faces are hard edges: the fog does not fade toward
+    them. A negative scale flips the box inside out and draws nothing useful.</para>
+
+    <para><b>Setup.</b> The material and mesh are created in <c>OnEnable</c> as
+    <c>HideFlags.DontSave</c>, so there is nothing to assign and nothing is written into the scene. The
+    shader has to stay in a <c>Resources</c> folder for the same reason as
+    <see cref="FakeVolumetric"/>'s, and it needs the same depth texture setup.</para>
+    </remarks>
+  </member>
+
+  <member name="PhysicsRope">
+    <summary>
+    A rope or chain simulated by its own particle solver and coupled to the physics bodies it hangs
+    between. It collides with, wraps around and snags on the level's colliders, and pulls on whatever
+    the swarm is carrying.
+    </summary>
+    <remarks>
+    <para><b>Why its own solver.</b> The first version built the rope from PhysX rigidbody links. PhysX's
+    default solver corrects one joint at a time, and light links wedged between heavy bodies were flung
+    apart under load; a tether, play at the end and per-link distance limits each only postponed it.
+    Here the rope's particles never enter PhysX, so nothing light is ever solved against something heavy
+    there. Unlike Obi, the rope collides with ordinary Unity colliders through physics queries, so the
+    level needs no extra components.</para>
+
+    <para><b>Building.</b> In <c>Awake</c> the distance between <c>start</c> and <c>end</c> is split into
+    equal segments no longer than <c>linkLength</c>, with a particle at every joint. The rope's length is
+    therefore wherever the two points are at load: place the load where it should hang. Each end is
+    attached to the Rigidbody its Transform belongs to, or to the world when there is none.</para>
+
+    <para><b>Solver.</b> Each physics step is split into <c>substeps</c>. Every substep moves the particles
+    under gravity, then corrects them: segment lengths (sweeping from alternate ends), reach, then
+    contacts. Velocities come from how far the particles moved. A correction only ever moves particles as
+    far as its constraint needs, so the rope can stretch under an impossible load but cannot fly apart
+    the way the joint version did. As safety nets, particle speed is capped, and a step that produces an
+    invalid position straightens the rope instead of passing anything on to PhysX.</para>
+
+    <para><b>Ends.</b> A world end is fixed and a kinematic end rides its body. A dynamic end is coupled
+    both ways: for the length of a step, a stand-in for the body moves on at its current velocity, and
+    the rope's corrections push and turn the stand-in through the body's mass and inertia at the
+    attachment point. At the end of the step the difference is handed to the body as a change in
+    velocity, and PhysX integrates it together with everything else. The stand-in gets no gravity or
+    other forces of its own; those reach it through the body's velocity a step later, which is why a body
+    resting on the floor is not lifted by its own rope.</para>
+
+    <para><b>Tether.</b> A PhysX joint between the two attached bodies, limited to the rope's length,
+    carries the load when the rope is taut. It works inside PhysX's own step, so a hard yank on one body
+    never waits a step for the rope to catch up. It only limits distance, so it goes slack when the rope
+    folds or snags on something, and the rope takes over. It sits on the end body (the start body if the
+    end has none), exists only while the rope is enabled, and lets the two bodies collide.</para>
+
+    <para><b>Reach.</b> Each particle is kept no further from the start than its distance along the rope:
+    a long-range attachment, as cloth and rope solvers use. Carrying a correction along a long rope of
+    light particles takes many sweeps, so the rope would stretch before they settle; reach bounds every
+    particle directly, so the rope cannot out-stretch the tether. It only limits distance, so it goes
+    slack when the rope bends around something.</para>
+
+    <para><b>Collisions.</b> Once per physics step each particle looks for colliders around where it is
+    heading, and each one it would touch becomes a plane the particle is kept in front of for every
+    substep, with friction taking back sliding along it. <c>Physics.ComputePenetration</c> gives that
+    plane for any collider type, non-convex MeshColliders included, but only tests enabled colliders: a
+    trigger sphere 200 m below the level on the Ignore Raycast layer serves as the particle. A particle
+    moving further than its radius in a step also casts a line, so it cannot skip through thin geometry.
+    Planes on moving bodies move with them, and dynamic bodies are pushed back. The rope ignores the
+    colliders of the bodies it is attached to, triggers, and <c>ignoreLayers</c>, which adding the
+    component sets to Fly, FlyInteraction and Bounds so the swarm passes through. Particles are spheres,
+    so geometry thinner than the gap between two of them (a link length minus a diameter) can slip
+    between. Ropes do not collide with each other.</para>
+
+    <para><b>Hierarchy.</b> The link visuals and the probe live under their own root GameObject,
+    <c>[Rope] name</c>, which is activated, deactivated and destroyed with the rope. On creation it is
+    parented to the rope and straight back out, which moves it into the rope's scene: during
+    <c>Awake</c> of a scene that is still loading, a new GameObject can land in a different scene.</para>
+
+    <para><b>Visuals.</b> <c>linkVisual</c> is placed on every segment each frame, with its Z axis along
+    the rope; size it for <c>linkLength</c>. Each link's frame is the previous link's turned just enough
+    to follow the rope, and the first link's is carried over from the last frame, so links never flip as
+    the rope turns. <c>linkTwist</c> rolls each link against the previous one, and the roll stays with a
+    link when the winch adds or removes links. Visuals are not interpolated, matching the project's
+    rigidbodies, so the rope's ends stay on their attachment points.</para>
+
+    <para>When the rope snags and carries a heavy load itself, with the tether slack, each correction moves
+    the light particles far more than the heavy body, so the load can stretch the rope by a few
+    centimetres; more <c>substeps</c> help. The rope has no colliders of its own, so raycasts and the
+    swarm pass through it.</para>
+    </remarks>
+  </member>
+
+  <member name="PhysicsRope.Length">
+    <summary>
+    The rope's current length. Setting it reels the rope in or out at its start, never below one link.
+    Set it from <c>FixedUpdate</c>.
+    </summary>
+    <remarks>
+    Reeling changes the rest length of the first segment, next to the start, so the rope feeds through
+    the start point a little each step. When that segment grows past a full link, a particle is added
+    next to the start; when it shrinks to almost nothing, the particle next to the start is removed.
+    The tether's limit and every particle's reach follow the length. Added links weigh the same as the
+    others, so a longer rope is heavier.
+    </remarks>
+  </member>
+
+  <member name="PhysicsRope.StartPull">
+    <summary>
+    The force the rope applied to its start during the last physics step, in world space. Zero while
+    the rope is disabled.
+    </summary>
+    <remarks>
+    The momentum the start's constraints (the first segment and every particle's reach) took from the
+    rope during the step, divided by the step, plus the tether's force. <c>Joint.currentForce</c>
+    documents neither its frame nor its sign, so the tether's magnitude is used, directed from the start
+    toward the end, since a rope can only pull.
+    </remarks>
+  </member>
+
+  <member name="RopeTrolley">
+    <summary>
+    A kinematic body riding a <see cref="SplineManager"/> rail and pulled along it by the
+    <see cref="PhysicsRope"/> hanging from it. An example is a meat hook on a ceiling rail that the
+    flies drag along.
+    </summary>
+    <remarks>
+    <para>Each physics step, the rope's <see cref="PhysicsRope.StartPull"/> is projected onto the rail.
+    Past <c>pullThreshold</c> the trolley moves <c>stepDistance</c> in that direction at <c>speed</c>, and
+    it finishes the step before checking again. It therefore advances in notches for as long as it is
+    pulled hard enough. A <c>stepDistance</c> of 0 moves it continuously instead. A load swinging on its
+    own also pulls along the rail, and so does a load at rest under a sloped rail, so keep the threshold
+    above both.</para>
+
+    <para>The trolley keeps the offset and rotation it was placed with relative to the rail, and turns them
+    with the rail around curves, so the rope's start point does not jump when play begins. The rail's
+    direction comes from positions just either side of the trolley rather than from
+    <c>EvaluateTangent</c>, which is zero at linear knots. On an open rail the trolley stops at the ends;
+    on a closed rail it wraps.</para>
+    </remarks>
+  </member>
+
+  <member name="RopeWinch">
+    <summary>
+    Reels a <see cref="PhysicsRope"/> in and out at its start at a steady speed, between
+    <c>minLength</c> and <c>maxLength</c>, like the drum of a crane. <c>ReelIn</c>, <c>ReelOut</c> and
+    <c>Stop</c> are meant to be called from UnityEvents, such as a pressure plate or a spline marker. The
+    winch stops by itself on reaching either limit.
+    </summary>
+    <remarks>
+    The optional <c>drum</c> Transform is spun around <c>drumAxis</c> by the length reeled divided by
+    <c>drumRadius</c>, so a drum model appears to wind the rope on; flip the axis if it winds the wrong
+    way. The rope disappears into its start point, so put that point on the drum. The winch has no force
+    limit: it lifts whatever hangs from the rope.
+    </remarks>
+  </member>
+
+  <member name="RopeDemoDragger">
+    <summary>
+    Test-only input for <c>Assets/RopeTesting/RopeDemo.unity</c>: stands in for the swarm so the rope
+    can be shown without the game's manager stack. Holding the left mouse button on any non-kinematic
+    Rigidbody drags it, and holding R or F reels the crane's <see cref="RopeWinch"/> in or out.
+    </summary>
+    <remarks>
+    The grabbed point is pulled toward the cursor on a plane facing the camera by a damped spring,
+    applied as a force at that point, as the flies' drag in <see cref="DraggableAffector"/> is. The
+    spring is set as an acceleration and multiplied by the grabbed body's own mass, so light and heavy
+    bodies respond alike. Anything attached to them, such as the wrecking ball, still weighs them down.
+    It reads the mouse and keyboard devices directly, which gameplay code must not do; it is a debug
+    tool.
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelMessage">
+    <summary>
+    One line of the swarm feel protocol between the test room and <c>SwarmFeel/swarmfeel.py</c>, in
+    both directions. A flat class with every field either side uses, because <c>JsonUtility</c> cannot
+    read dictionaries or polymorphic types; each side ignores the fields a message type does not use.
+    </summary>
+    <remarks>
+    <para><b>Python to Unity</b> (tasks): <c>compare</c> carries <c>names</c> (FlySettings field names)
+    and the values of two swarms in <c>a</c> and <c>b</c>; <c>check</c> carries one swarm in <c>a</c>, a
+    <c>seed</c>, and for display the ring radii and <c>outcomes</c> (per run: 0 not run yet, 1 passed,
+    2 failed); <c>done</c> ends the run and carries a closing <c>text</c>, plus the final
+    <c>outcomes</c> when it ends a precheck. <c>index</c> and
+    <c>total</c> are for display only.</para>
+    <para><b>Unity to Python</b> (replies): <c>ready</c> on connecting; <c>choice</c> with <c>winner</c>
+    (0 = A, 1 = B), the seconds flown on each swarm and the number of switches; <c>checked</c> with
+    <c>distances</c>, one per fly. Every reply echoes the task's <c>id</c>.</para>
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelLink">
+    <summary>
+    Newline-delimited JSON over a local TCP connection to the Python optimiser. Unity is the client.
+    </summary>
+    <remarks>
+    The exchange is lock-step: Unity sends <c>ready</c>, then exactly one reply per task it receives.
+    If the connection drops, the Python side resends the unanswered task once Unity reconnects, so a
+    restart of either side loses at most the comparison in progress. The awaits resume on Unity's
+    synchronization context, so everything after them runs on the main thread. <c>Receive</c> and
+    <c>Send</c> report a dropped connection by returning null or false rather than throwing.
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelSession">
+    <summary>
+    Runs the swarm feel study in the test room: connects to <c>SwarmFeel/swarmfeel.py</c>, and carries
+    out each task it sends. A <c>compare</c> task gives the player two swarms, A and B, to steer and
+    switch between until they pick the one that feels more like flies; a <c>check</c> task hands one
+    swarm to <see cref="SwarmFeelCheck"/>.
+    </summary>
+    <remarks>
+    <para>A swarm is a runtime copy of the FlyManager's <c>FlySettings</c> with the task's fields
+    overwritten by name (reflection, once per task, not per frame). It is applied the way
+    <c>FoodAffector</c> applies its override: to <c>FlyManager.settings</c> and to every fly's
+    <c>Settings</c>. The original asset is never written to, and is put back when the run ends.</para>
+    <para>The player has to fly each swarm for <c>minSecondsPerSwarm</c> before a choice is accepted.
+    While the game is paused (<c>UIManager</c> sets the time scale to 0) neither the timers nor the
+    switch and choice keys run. The swarm is not reset between swarms or comparisons, so a
+    switch is felt mid-flight. Which candidate is A is randomised on the Python side.</para>
+    <para>The test room must not contain a <c>FoodAffector</c>: it caches <c>FlyManager.settings</c>
+    the first time it activates and would later restore a swarm that is no longer being tested.</para>
+    <para>Input is read from the keyboard and gamepad devices directly (Tab / Y to switch, 1 / LB and
+    2 / RB to choose) rather than through the input actions asset, because this is a research tool and
+    not gameplay. What the player sees is drawn by <see cref="SwarmFeelHud"/>.</para>
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelHud">
+    <summary>
+    The test room's on-screen HUD, owned by <see cref="SwarmFeelSession"/>: the question and progress
+    at the top, the big A / B of the swarm being flown, a centre status line between tasks, a prompt at
+    the bottom, and a controls panel. Plain serializable class, so the session's inspector holds the
+    references to the TMP texts in the <c>SwarmFeelHUD</c> canvas.
+    </summary>
+    <remarks>
+    <para>The controls panel lists keyboard or gamepad bindings, whichever device was used last
+    (gamepad when one is connected at start). Rows that do nothing right now are dimmed: switching
+    outside a comparison, and choosing until both swarms have been flown for
+    <c>minSecondsPerSwarm</c>. The panel is hidden during automatic checks, when nobody steers.</para>
+    <para>During a check the inner and outer rings from <c>space.json</c> are drawn around the fly
+    target. Each ring's on-screen radius is the check radius projected at the target's depth, so a
+    fly drawn outside a ring is about that far from the target in 3D. The check dial has one tick per
+    run, black until run and the running one white, then green or red as Python scored it, with pass,
+    fail and remaining counts in the middle. Python sends every outcome with each check task, so a
+    resumed precheck shows earlier runs too. The dial stays up between checks and after the last one,
+    and hides when a comparison starts.</para>
+    <para>The six possible panel texts are built once in <c>Initialize</c>; per frame the HUD only
+    swaps between them, and the bottom prompt's countdown is written with <c>TMP_Text.SetText</c> when
+    the whole seconds change, so it does not allocate.</para>
+    <para>The bindings are written out by hand and mirror <c>SinekInput.inputactions</c> and the keys
+    <see cref="SwarmFeelSession"/> polls. Steering lists the keyboard and stick only, because the
+    FlyController in the test room runs in Gamepad input mode, where the mouse does not steer.</para>
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelRadial">
+    <summary>
+    uGUI graphic that draws a ring split into segments, each with its own colour. The test room HUD
+    uses it for the check dial (one segment per run, with gaps) and for the inner and outer rings
+    (continuous, or dashed with a gap).
+    </summary>
+    <remarks>
+    The ring fills the rect: its outer edge touches the smaller side, and it is <c>thickness</c>
+    canvas units wide, measured inward. Segments run clockwise from twelve o'clock.
+    <c>SetSegments</c> sets the count and colours at once and keeps the array, so the caller can
+    refill it and call again; segments without a colour use the Graphic's own. The mesh is rebuilt
+    only when the colours or the rect change.
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelCheck">
+    <summary>
+    The scripted trial behind <c>python swarmfeel.py precheck</c>: screens out swarms that clump or
+    scatter before any player sees them. Reports each fly's 3D distance from the fly target; the inner
+    and outer ring radii live in <c>SwarmFeel/space.json</c>, so they can be retuned without running
+    the checks again.
+    </summary>
+    <remarks>
+    <para>The swarm is reset at <c>start</c> and given <c>settleSeconds</c> to gather. The fly target
+    then slides <c>moveDistance</c> to the right (+X, screen right in the test room) at
+    <c>targetSpeed</c>, and after <c>holdSeconds</c> the distances are taken on a single frame,
+    measured to where the target actually is, since the bounds may have stopped it short. Finally the
+    swarm is reset at <c>start</c> again for whatever comes next.</para>
+    <para>Player input is muted with <c>FlyController.SetInputMultiplier</c> for the duration, and the
+    target is moved with <c>MoveFlyTarget</c>, so it stays on the spline and is blocked by the bounds
+    exactly as in play. A reset seeds <c>UnityEngine.Random</c> with the task's seed, places the flies
+    in a sphere of <c>spawnRadius</c> and clears their accumulated flock fields, so every candidate
+    starts from the same state.</para>
+    <para>The check runs faster than real time without changing the simulation. For its duration
+    <c>Time.captureDeltaTime</c> makes every frame advance exactly <c>stepSeconds</c> of game time,
+    and VSync and the frame-rate cap are lifted, so frames come as fast as Unity can render them. The
+    swarm, physics and the check's timers all run on game time, so they see the same steps as play
+    at that frame rate; nothing in the fly simulation reads real time. The flies integrate per frame,
+    so the step should match the players' frame rate. 0 uses the monitor's refresh rate, which is
+    what a player with VSync on gets on the same machine. All three settings are restored afterwards.
+    The speed-up is limited by rendering, since the HUD and the rings stay visible.</para>
+    <para>With a fixed step, frame timing no longer varies between runs, but PhysX is not fully
+    deterministic, so two runs of one candidate can still differ a little.</para>
+    <para>Any multiplier set by level logic (<c>FreezeXAxis</c>) is overwritten with one at the end of
+    a check, so the test room should not use one.</para>
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelProcess">
+    <summary>
+    Owns the Python process of the swarm feel study for <see cref="SwarmFeelWindow"/>: starts
+    <c>SwarmFeel~/swarmfeel.py</c> with this folder's <c>.venv</c> interpreter, stops it, and collects
+    its output. It lives outside the window so that closing the window does not leave Python running
+    unseen; Python is killed when the Editor quits.
+    </summary>
+    <remarks>
+    <para>Python's output is not piped. A pipe dies with the Process object on every domain reload
+    (each script compile), and Python would block once the pipe filled. Instead the
+    <c>SWARMFEEL_LOG</c> environment variable makes <c>swarmfeel.py</c> write stdout and stderr,
+    line-buffered, to a log file in <c>data/logs/</c>, one per run, named after its start time, mode
+    and player. The file is polled every 0.1 s for whole lines. It doubles as a record of every run.</para>
+    <para>The process id, its start time, the log path and the run's command and result are kept in
+    <c>SessionState</c>. After a domain reload the static constructor finds the process again by id,
+    and accepts it only if the start time matches, so a reused id is never mistaken for it. The
+    output is then read again from the start of the log. The statics are deliberately not reset when
+    entering Play mode (domain reload is off), because the run must survive it.</para>
+    <para>Stop kills the process, as the Python window's Stop does. That is safe: every mode logs each
+    result as it gets it, and continues where it stopped when run again with the same options.</para>
+    <para>Lines of the form <c>[n/m]</c>, which precheck, session and blind print after each task,
+    set <c>ProgressDone</c> and <c>ProgressTotal</c>. Only the last 2000 lines are kept in memory;
+    the log file has all of them.</para>
+    </remarks>
+  </member>
+
+  <member name="SwarmFeelProcess.Start">
+    <summary>
+    Starts <c>swarmfeel.py</c> with <paramref name="args"/> and logs its output to a new file whose
+    name ends in <paramref name="label"/>. Returns null on success, otherwise why it did not start.
+    </summary>
+  </member>
+
+  <member name="SwarmFeelWindow">
+    <summary>
+    Editor window (<c>Frauma/Research/Swarm Feel</c>) that runs the swarm feel study in place of the
+    Python window and command line: pick a mode, fill in its options and press Run. For the modes
+    that need the test room (precheck, session, blind) Run also opens the test room and enters Play
+    mode. The window shows Python's output, the run's progress and what data each round holds so far.
+    </summary>
+    <remarks>
+    <para>The port is not an option here: it is read from the <c>SwarmFeelSession</c> in the test
+    room and passed to Python, so the two always match. Precheck also checks that the session has a
+    <c>SwarmFeelCheck</c> assigned before starting anything.</para>
+    <para>Run is only offered outside Play mode for those modes, because a session stops connecting
+    once a run sends <c>done</c>; a fresh Play is what lets the next run connect. If Play mode is left
+    while Python is still running, Python waits for Unity to reconnect, and Enter Play mode resumes
+    the comparison in progress. Stop ends Python and Play mode together. When Python exits on its own,
+    Play mode is left alone, so a player still sees the closing text.</para>
+    <para>Validation mirrors the errors Python would raise before it reaches Unity (a missing player
+    ID, no checked pool, no round 1 result for a blind test), so Play mode is not entered for a run
+    that would exit straight away. Python remains the authority and checks everything again.</para>
+    <para>Study data counts the lines of the <c>data/</c> logs: checked candidates in the pool, and
+    comparisons per player in each round. It is read when the window gains focus and when a run ends.
+    Whether candidates pass is not shown, because the thresholds live in Python; use Pool report.</para>
+    </remarks>
+  </member>
+
+  <member name="FlyController.TeleportFlyTarget">
+    <summary>
+    <see cref="MoveFlyTarget"/>, but also moves the start of the next bounds sweep to the new position,
+    so the target arrives there even when walls lie in between.
+    </summary>
+    <remarks>
+    <c>ResolveTargetCollision</c> sphere-casts from last frame's target position to this frame's and
+    stops the target at the first hit on the bounds layer. That is what keeps the player's target
+    inside the level, but it also stops a deliberate jump across a room at the first wall.
+    </remarks>
+  </member>
+
+  <member name="UIBlurPass">
+    <summary>
+    Blurs the whole game view behind the menus while this component is enabled. Replaces HDRP's
+    Custom Pass Volume that sampled HDRP's colour pyramid; <c>UIManager.SetBlurPass</c> still just
+    toggles the GameObject.
+    </summary>
+    <remarks>
+    <para>While enabled it hooks <c>RenderPipelineManager.beginCameraRendering</c> and queues a pass on
+    every Game camera's URP renderer before post-processing (HDRP's "Before Post Process" injection
+    point). The pass imitates sampling HDRP's colour pyramid at mip <c>blur</c>: it halves the camera
+    colour repeatedly with a 13-tap filter up to level <c>floor(blur) + 1</c>, then writes
+    <c>lerp(level floor(blur), level floor(blur) + 1, frac(blur))</c> back over the camera colour.
+    3.5 is the value the HDRP material used.</para>
+    <para><c>shader</c> must be <c>Hidden/Frauma/UIBlurPass</c>; it is serialized on the prefab so the
+    shader is included in builds. With no shader assigned the component does nothing.</para>
+    </remarks>
+  </member>
+
+  <member name="Upscaler">
+    <summary>
+    Applies the upscaling mode and quality from the game settings to the active URP pipeline asset.
+    </summary>
+    <remarks>
+    <para>Modes are "Off" and "STP". "STP" lowers the asset's <c>renderScale</c> to 50, 65 or 80 % for
+    quality 0, 1 and 2 (100 % otherwise) and URP upscales with the first upscaler in the asset's
+    priority list, which is STP on the Sinek assets. "Off" sets the render scale to 100 %. URP 17.7
+    has no public API to pick the upscaler at runtime, so DLSS and FSR are no longer settings options;
+    a saved mode that no longer exists falls back to "Off".</para>
+    <para>The render scale is written to the pipeline asset itself, so changing the setting in Play
+    mode in the Editor changes the asset on disk.</para>
+    </remarks>
+  </member>
+
+</docs>

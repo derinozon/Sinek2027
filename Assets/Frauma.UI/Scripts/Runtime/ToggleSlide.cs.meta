@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 235c8085469d4b0418804887483f5b7d
+AssetOrigin:
+  serializedVersion: 1
+  productId: 260353
+  packageName: UI_Extension Elements
+  packageVersion: 1.0
+  assetPath: Assets/ExtendedUI/Scripts/UI/ToggleSlide.cs
+  uploadId: 623023
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

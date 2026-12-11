@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78561fd11d0254f999c0478ec8d1963f, type: 3}
+  m_Name: Shapeshift Override
+  m_EditorClassIdentifier: 
+  minSpeed: 1
+  maxSpeed: 2
+  maxSteerForce: 29
+  alignWeight: 1
+  cohesionWeight: 1
+  seperateWeight: 2
+  targetWeight: 5
+  ignorePerception: 1
+  perceptionRadius: 2.5
+  avoidanceRadius: 1
+  randomForce: 12
+  vibrationRadius: 0.003
+  targetWeightModifier: 0
+  focusTargetWeightMultiplier: 3
+  disperseForce: 600
+  buzzhitClips:
+  - {fileID: 8300000, guid: 3e2f6a3ee3411364c9a17e9e5096057e, type: 3}
+  - {fileID: 8300000, guid: 975e3673498d05c478d2347bda8f8693, type: 3}
+  buzzPitchBase: 0.8
+  buzzSmoothingFactor: 5
+  objectDragForce: 2000
+  objectDropForce: 600
+  disableColliderOnDrag: 1

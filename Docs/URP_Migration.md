@@ -7,7 +7,12 @@ A copy of the project from before the switch is at `../Sinek2027_HDRP_Backup_202
 ## State of the project
 
 - **Active pipeline:** URP. `Assets/Frauma.Sinek/Settings/GraphicsSettings/URP/` holds one pipeline asset per quality level (`SinekLow`, `SinekMedium`, `SinekHigh`, `SinekExhibit`), the Graphics default (`SinekDefault`), and the shared renderer `SinekRenderer`. URP's global settings and default volume profile are in the same folder.
-- **HDRP is still installed.** Scenes other than DEMO still hold HDRP components, materials and volume profiles. While HDRP is installed that data stays readable, so those scenes can be converted the same way later. Remove `com.unity.render-pipelines.high-definition` only after every scene is converted. Before removing it, also delete the HDRP reference from `Frauma.Core.Runtime.asmdef` and `Frauma.Sinek.Runtime.asmdef`, and deal with `FraumaShaderGUI.cs` (HDRP material inspector) and `Frauma.Research/.../SwarmBenchmark.cs`, which still use HDRP types.
+- **HDRP is removed** (2026-12-16), after every scene was converted. Its leftovers were cleaned up:
+  - Deleted: the HDRP pipeline assets, volume profiles and `HDRPDefaultResources` in `Settings/GraphicsSettings/`, `FakeIndirect`, `DustParticleDiffusion`, `ProjectSettings/HDRPProjectSettings.asset`, and the 30 materials still on HDRP shaders. Prefabs and models that used them (Aquarium, FishManager, DustParticleSystem, AdamAffector, RatAffector, the KitchenShelf2, Painting, somonican and fish1 imports) now have empty material slots; no scene uses them.
+  - Stripped HDRP's `AssetVersion` and `MaterialExternalReferences` sub-assets from every material.
+  - Given a URP target: BlurShader, RimShader, ShapeshiftShader, SeeThrough v1 and v2, BrushStroke and FraumaVAT (AI). `BrushStroke.shader` was rewritten for URP and now applies URP's distance fog itself, as HDRP fogged opaques in a full-screen pass.
+  - Not converted: `UIBlur.shadergraph`. It blurred by sampling HDRP's colour pyramid at a lower mip, which URP doesn't have; `UIBlurPass` replaced it. `FrostedGlass.shadergraph` (Frauma.Lux) still has only an HDRP target.
+  - Graphs that have both targets still hold their inactive HDRP target data. Disabled collider-proxy MeshRenderers in DEMO and `RoboCleaner.prefab` still point at HDRP's `DefaultHDMaterial`, which no longer exists.
 - **`com.unity.pipeline` was added** so the Unity CLI could drive the Editor during the conversion. Remove it in the Package Manager if it is not wanted.
 
 ### Renderer and pipeline assets
@@ -105,6 +110,22 @@ The materials DEMO depends on were converted in place: 191 HDRP/Lit, 4 HDRP/Unli
 - The ground fog is unlit and its colour is estimated.
 - HDRP's fog was height-based (base height 0, maximum height 50 m). URP's fog is uniform exponential distance fog.
 
+## Frauma.Research
+
+The Research scenes (Benchmark, SwarmFeel, VAT, RopeDemo), RatGame and SceneLoader were converted by a one-off menu tool, deleted after use. It used K = `1 / (1.2 * 2^14)` (HDRP's default automatic exposure) for all of them, not DEMO's, so the 100 000 and 130 000 lux suns became about 1.62 and 2.10. Benchmark, SwarmFeel, VAT and RatGame really used `OutdoorsSceneProfile` (exposure capped at EV100 13.5, Physically Based Sky, 200 m fog); that was ignored on purpose, so they come out about 1.4 times darker and without fog.
+
+- Ambient is flat, (0.009, 0.014, 0.024) linear: HDRP's default HDRI sky times K. Cameras that cleared to the sky clear to that colour.
+- `OutdoorsSceneProfile` got ACES tonemapping, bloom 0.2 and motion blur 0.5, which HDRP's default profile used to add. `Outdoors RayTracing Profile` is empty.
+- SceneLoader only lost its HDRP camera data; its RenderSettings are unchanged.
+
+Code and shaders changed alongside it:
+
+- `SwarmBenchmark` reads render time from URP's `Inl_UniversalRenderTotal` marker instead of `HDRenderPipelineRenderCamera`. Its `renderMs` is not comparable with the HDRP runs in `Benchmarks~`.
+- `FraumaVAT_Unlit.shader` is a URP shader now (URP includes, `UniversalPipeline` tag, `UniversalForwardOnly` pass). It no longer renders under HDRP.
+- `VATShader.shadergraph` has a URP Lit target next to its HDRP target.
+
+Not carried over from HDRP's default profile: SSR, ambient occlusion (0.5), contact shadows, fog (mean free path 400 m), and the 150 m shadow distance (URP's pipeline assets use 15 m).
+
 ## Converting another scene
 
 The same steps apply. These are the traps hit on DEMO:
@@ -117,4 +138,4 @@ The same steps apply. These are the traps hit on DEMO:
 6. After switching a shader-graph material's surface options, set `_QueueControl` to 0 (Auto) before validating it, or the render queue stays at the graph default.
 7. Rebake lighting afterwards.
 
-The Editor scripts used for DEMO are kept in `Docs/URPConversion/` for reference. They were run with `unity command eval` and hold DEMO-specific constants and paths.
+HDRP is no longer installed and the conversion scripts are deleted, so HDRP data can only be read from the backup copy.

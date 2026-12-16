@@ -9,9 +9,8 @@ Shader "Frauma/Brush Stroke"
     HLSLINCLUDE
     #pragma target 4.5
 
-    #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
-    #include "Packages/com.unity.render-pipelines.high-definition/Runtime/ShaderLibrary/ShaderVariables.hlsl"
 
     #define ALPHA_CUTOFF 0.5
 
@@ -27,6 +26,7 @@ Shader "Frauma/Brush Stroke"
     struct Attributes
     {
         float3 positionOS : POSITION;
+        float3 normalOS   : NORMAL;
         float2 uv         : TEXCOORD0;
         float4 color      : COLOR;
         UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -71,44 +71,24 @@ Shader "Frauma/Brush Stroke"
     {
         Tags
         {
-            "RenderPipeline" = "HDRenderPipeline"
+            "RenderPipeline" = "UniversalPipeline"
             "RenderType"     = "TransparentCutout"
             "Queue"          = "AlphaTest"
-        }
-
-        // Depth prepass (HDRP renders this for forward-only materials)
-        Pass
-        {
-            Name "DepthForwardOnly"
-            Tags { "LightMode" = "DepthForwardOnly" }
-
-            ZWrite On
-            ColorMask 0
-
-            HLSLPROGRAM
-            #pragma multi_compile_instancing
-            #pragma vertex Vert
-            #pragma fragment FragDepth
-
-            void FragDepth(Varyings input)
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                SampleStroke(input);
-            }
-            ENDHLSL
         }
 
         // Color
         Pass
         {
             Name "ForwardOnly"
-            Tags { "LightMode" = "ForwardOnly" }
+            Tags { "LightMode" = "UniversalForwardOnly" }
 
             ZWrite On
             ZTest LEqual
 
             HLSLPROGRAM
             #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
             #pragma vertex Vert
             #pragma fragment Frag
 
@@ -118,7 +98,31 @@ Shader "Frauma/Brush Stroke"
                 float4 c = SampleStroke(input);
                 float3 hsv = RgbToHsv(c.rgb);
                 hsv.x += input.hueOffset;
-                return float4(HsvToRgb(hsv), 1.0);
+                // HDRP fogged opaques in a full-screen pass; URP needs it here
+                return float4(BlendDistanceFog(HsvToRgb(hsv), input.positionCS), 1.0);
+            }
+            ENDHLSL
+        }
+
+        // Depth prepass and depth texture
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma multi_compile_instancing
+            #pragma vertex Vert
+            #pragma fragment FragDepth
+
+            half FragDepth(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                SampleStroke(input);
+                return input.positionCS.z;
             }
             ENDHLSL
         }
@@ -134,13 +138,35 @@ Shader "Frauma/Brush Stroke"
 
             HLSLPROGRAM
             #pragma multi_compile_instancing
-            #pragma vertex Vert
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma vertex VertShadow
             #pragma fragment FragShadow
 
-            void FragShadow(Varyings input)
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            // Set by URP for the light whose shadow map is being drawn
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            Varyings VertShadow(Attributes input)
+            {
+                Varyings output = Vert(input);
+                float3 positionWS = TransformObjectToWorld(input.positionOS);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+            #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+            #else
+                float3 lightDirectionWS = _LightDirection;
+            #endif
+                output.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS)));
+                return output;
+            }
+
+            half4 FragShadow(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 SampleStroke(input);
+                return 0;
             }
             ENDHLSL
         }

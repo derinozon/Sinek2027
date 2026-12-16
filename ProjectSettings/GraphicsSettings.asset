@@ -71,7 +71,6 @@ GraphicsSettings:
   m_FogKeepExp2: 1
   m_AlbedoSwatchInfos: []
   m_RenderPipelineGlobalSettingsMap:
-    UnityEngine.Rendering.HighDefinition.HDRenderPipeline: {fileID: 11400000, guid: 9f319a3571650d74597f850e94aa4639, type: 2}
     UnityEngine.Rendering.Universal.UniversalRenderPipeline: {fileID: 11400000, guid: 1343fc18b09a4014b8a18f9e06e43665, type: 2}
   m_ShaderBuildSettings:
     keywordDeclarationOverrides: []

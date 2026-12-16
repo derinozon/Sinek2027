@@ -1,19 +1,10 @@
-// Hand-written HDRP shader for FraumaVATBaker output. No Shader Graph asset involved.
+// Hand-written URP shader for FraumaVATBaker output. No Shader Graph asset involved.
 //
 // This is deliberately Unlit: one forward pass, no light-loop sampling, no shadow
 // receiving, no DepthOnly/ShadowCaster/MotionVectors passes. That keeps it short
-// enough to hand-verify. A full PBR HDRP/Lit-equivalent shader has to hand-implement
-// GetSurfaceAndBuiltinData and the GBuffer/DepthOnly/ShadowCaster pass family used by
-// HDRP's real Lit shader — thousands of lines, and not something I can compile-check
-// here, so it isn't attempted. If you outgrow Unlit, the Shader Graph route from
+// enough to hand-verify. If you outgrow Unlit, the Shader Graph route from
 // FraumaVATInclude.hlsl is the safer way to get real PBR lighting: Shader Graph
-// generates all of those extra passes correctly for whatever HDRP package version
-// you have installed.
-//
-// HDRP's package include paths have moved between versions before. If this fails to
-// compile with a "file not found" on the #include lines, open any stock HDRP shader
-// in your installed package version (e.g. search Packages/com.unity.render-pipelines.
-// high-definition for ShaderVariables.hlsl) and match the paths from there.
+// generates all of the extra passes correctly for the installed URP version.
 Shader "Frauma/Swarm/FraumaVAT_Unlit"
 {
     Properties
@@ -42,12 +33,12 @@ Shader "Frauma/Swarm/FraumaVAT_Unlit"
 
     SubShader
     {
-        Tags { "RenderPipeline" = "HDRenderPipeline" "Queue" = "Geometry" "RenderType" = "Opaque" }
+        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" "RenderType" = "Opaque" }
 
         Pass
         {
             Name "ForwardUnlit"
-            Tags { "LightMode" = "ForwardOnly" }
+            Tags { "LightMode" = "UniversalForwardOnly" }
 
             Cull [_Cull]
             ZWrite On
@@ -61,8 +52,7 @@ Shader "Frauma/Swarm/FraumaVAT_Unlit"
             #pragma shader_feature_local _USE_VAT_NORMALS
             #pragma shader_feature_local _FAKE_SHADING
 
-            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
-            #include "Packages/com.unity.render-pipelines.high-definition/Runtime/ShaderLibrary/ShaderVariables.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             TEXTURE2D(_BaseColorMap); SAMPLER(sampler_BaseColorMap);
             TEXTURE2D(_VATPosTex);    SAMPLER(sampler_VATPosTex);

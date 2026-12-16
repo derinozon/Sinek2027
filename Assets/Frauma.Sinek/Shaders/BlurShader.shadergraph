@@ -190,6 +190,9 @@
     "m_ActiveTargets": [
         {
             "m_Id": "20835df6eed245a0aef357072159b6f6"
+        },
+        {
+            "m_Id": "14896bbddcc34fd3a7c647eea72f135d"
         }
     ]
 }
@@ -207,9 +210,9 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -341.9999694824219,
-            "y": 101.33333587646485,
-            "width": 221.33335876464845,
-            "height": 328.00006103515627
+            "y": 101.33333587646484,
+            "width": 221.33335876464844,
+            "height": 328.00006103515625
         }
     },
     "m_Slots": [
@@ -256,9 +259,9 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -840.5112915039063,
+            "x": -840.5112915039062,
             "y": -37.39707946777344,
-            "width": 209.33331298828126,
+            "width": 209.33331298828125,
             "height": 314.6666564941406
         }
     },
@@ -1315,5 +1318,40 @@
             "m_Id": "a91253787d1c474685eff0dca0e41238"
         }
     ]
+}
+
+{
+    "m_SGVersion": 2,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget",
+    "m_ObjectId": "da1de2a5723844159d6dce9188bd3446",
+    "m_WorkflowMode": 1,
+    "m_NormalDropOffSpace": 0,
+    "m_ClearCoat": false,
+    "m_BlendModePreserveSpecular": true
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
+    "m_ObjectId": "14896bbddcc34fd3a7c647eea72f135d",
+    "m_Datas": [],
+    "m_ActiveSubTarget": {
+        "m_Id": "da1de2a5723844159d6dce9188bd3446"
+    },
+    "m_AllowMaterialOverride": true,
+    "m_SurfaceType": 1,
+    "m_ZTestMode": 4,
+    "m_ZWriteControl": 0,
+    "m_AlphaMode": 0,
+    "m_RenderFace": 2,
+    "m_AlphaClip": false,
+    "m_CastShadows": true,
+    "m_ReceiveShadows": true,
+    "m_DisableTint": false,
+    "m_AdditionalMotionVectorMode": 0,
+    "m_AlembicMotionVectors": false,
+    "m_SupportsLODCrossFade": false,
+    "m_CustomEditorGUI": "",
+    "m_SupportVFX": false
 }
 

@@ -509,6 +509,9 @@
     "m_ActiveTargets": [
         {
             "m_Id": "bd2e6d5ac8994ed09a563d9ee100a6d2"
+        },
+        {
+            "m_Id": "8fe4b2d8423a42a3b93c65a043025632"
         }
     ]
 }
@@ -878,7 +881,7 @@
             "serializedVersion": "2",
             "x": -1008.6666870117188,
             "y": 1362.0,
-            "width": 129.33331298828126,
+            "width": 129.33331298828125,
             "height": 102.6666259765625
         }
     },
@@ -1086,8 +1089,8 @@
             "serializedVersion": "2",
             "x": -800.8887939453125,
             "y": 732.444580078125,
-            "width": 209.33331298828126,
-            "height": 328.00006103515627
+            "width": 209.33331298828125,
+            "height": 328.00006103515625
         }
     },
     "m_Slots": [
@@ -1205,7 +1208,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -716.6666870117188,
-            "y": -89.33333587646485,
+            "y": -89.33333587646484,
             "width": 131.3333740234375,
             "height": 119.99998474121094
         }
@@ -1805,7 +1808,7 @@
             "x": -394.2221984863281,
             "y": 770.4445190429688,
             "width": 209.3333282470703,
-            "height": 280.00006103515627
+            "height": 280.00006103515625
         }
     },
     "m_Slots": [
@@ -1837,7 +1840,7 @@
     "m_Title": "Screen UV",
     "m_Position": {
         "x": -2014.6666259765625,
-        "y": 515.3333129882813
+        "y": 515.3333129882812
     }
 }
 
@@ -1996,7 +1999,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -1142.0,
-            "y": -163.33331298828126,
+            "y": -163.33331298828125,
             "width": 0.0,
             "height": 0.0
         }
@@ -2334,8 +2337,8 @@
             "serializedVersion": "2",
             "x": -930.0001220703125,
             "y": -192.6666717529297,
-            "width": 209.33343505859376,
-            "height": 436.00006103515627
+            "width": 209.33343505859375,
+            "height": 436.00006103515625
         }
     },
     "m_Slots": [
@@ -2593,7 +2596,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -141.3333282470703,
-            "y": 374.66668701171877,
+            "y": 374.66668701171875,
             "width": 117.33326721191406,
             "height": 36.0
         }
@@ -2851,7 +2854,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -1989.3333740234375,
-            "y": 756.0000610351563,
+            "y": 756.0000610351562,
             "width": 120.0,
             "height": 36.0
         }
@@ -3399,7 +3402,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -1487.33349609375,
-            "y": 756.0000610351563,
+            "y": 756.0000610351562,
             "width": 131.33349609375,
             "height": 119.9998779296875
         }
@@ -3547,5 +3550,40 @@
     "m_Property": {
         "m_Id": "50546a03c3f44ea38c1b24cb243dd6ec"
     }
+}
+
+{
+    "m_SGVersion": 2,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget",
+    "m_ObjectId": "b6e0133e5ac949bcaea42152ce54c0e8",
+    "m_WorkflowMode": 1,
+    "m_NormalDropOffSpace": 0,
+    "m_ClearCoat": false,
+    "m_BlendModePreserveSpecular": true
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
+    "m_ObjectId": "8fe4b2d8423a42a3b93c65a043025632",
+    "m_Datas": [],
+    "m_ActiveSubTarget": {
+        "m_Id": "b6e0133e5ac949bcaea42152ce54c0e8"
+    },
+    "m_AllowMaterialOverride": true,
+    "m_SurfaceType": 0,
+    "m_ZTestMode": 4,
+    "m_ZWriteControl": 0,
+    "m_AlphaMode": 0,
+    "m_RenderFace": 2,
+    "m_AlphaClip": true,
+    "m_CastShadows": true,
+    "m_ReceiveShadows": true,
+    "m_DisableTint": false,
+    "m_AdditionalMotionVectorMode": 0,
+    "m_AlembicMotionVectors": false,
+    "m_SupportsLODCrossFade": false,
+    "m_CustomEditorGUI": "",
+    "m_SupportVFX": false
 }
 

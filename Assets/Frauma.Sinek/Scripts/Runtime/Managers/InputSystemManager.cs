@@ -1,6 +1,8 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using Frauma.Core;
+using Frauma.Dev;
 
 namespace Frauma.Sinek {
     public class InputSystemManager : SingletonBase<InputSystemManager> {
@@ -20,6 +22,7 @@ namespace Frauma.Sinek {
         private bool focusPressedThisFrame;
         private bool focusReleasedThisFrame;
         private bool uiCancelPressedThisFrame;
+        private bool blockedByConsole;
 
         public InputAction Move => moveAction;
         public InputAction Look => lookAction;
@@ -37,11 +40,34 @@ namespace Frauma.Sinek {
         }
 
         private void OnEnable() {
-            inputActions?.Enable();
+            DevConsole.OnToggled += OnConsoleToggled;
+            SetBlockedByConsole(DevConsole.IsOpen);
         }
 
         private void OnDisable() {
+            DevConsole.OnToggled -= OnConsoleToggled;
+            if (blockedByConsole) SetBlockedByConsole(false);
             inputActions?.Disable();
+        }
+
+        private void OnConsoleToggled(bool open) {
+            // Closing is handled in LateUpdate, so the key that closed the console isn't read as game input.
+            if (open) SetBlockedByConsole(true);
+        }
+
+        private void SetBlockedByConsole(bool blocked) {
+            blockedByConsole = blocked;
+            if (blocked) {
+                inputActions?.Disable();
+            }
+            else {
+                inputActions?.Enable();
+            }
+
+            // The UI input module has its own actions: without this, typing navigates and submits menus.
+            if (EventSystem.current != null) {
+                EventSystem.current.sendNavigationEvents = !blocked;
+            }
         }
 
         private void InitializeActions() {
@@ -62,7 +88,7 @@ namespace Frauma.Sinek {
             uiClickAction = uiMap?.FindAction("Click");
             uiPointAction = uiMap?.FindAction("Point");
 
-            inputActions.Enable();
+            if (!DevConsole.IsOpen) inputActions.Enable();
 
             if (focusAction != null) {
                 focusAction.started += ctx => focusPressedThisFrame = true;
@@ -75,13 +101,15 @@ namespace Frauma.Sinek {
         }
 
         private void Update() {
-            PointerDelta = ReadPointerDelta();
+            PointerDelta = DevConsole.IsOpen ? Vector2.zero : ReadPointerDelta();
         }
 
         private void LateUpdate() {
             focusPressedThisFrame = false;
             focusReleasedThisFrame = false;
             uiCancelPressedThisFrame = false;
+
+            if (blockedByConsole && !DevConsole.IsOpen) SetBlockedByConsole(false);
         }
 
         public bool WasFocusPressedThisFrame() => focusPressedThisFrame;

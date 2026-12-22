@@ -63,7 +63,7 @@ The test: every changed line traces directly to the user's request. If a line fa
 - Private fields need `[SerializeField]` to show in the inspector; public fields serialize by default.
 
 ### Assembly boundaries
-Dependency direction is `Frauma.Core → Frauma.Swarm → Frauma.Sinek → Frauma.Research`. `Frauma.UI` stands alone. Never make a lower layer reference a higher one. Adding a cross-assembly reference means editing an `.asmdef`.
+Dependency direction is `Frauma.Core → Frauma.Swarm → Frauma.Sinek → Frauma.Research`. `Frauma.UI` stands alone. `Frauma.Dev` and `Frauma.Lux` are shared submodules: they reference no project assembly, including Core. Never make a lower layer reference a higher one. Adding a cross-assembly reference means editing an `.asmdef`.
 
 ### Runtime vs Editor code
 - `using UnityEditor;` or `UnityEditor.*` in a runtime assembly **breaks the build** — it compiles fine in the Editor, so you will not notice. Wrap in `#if UNITY_EDITOR` or move the code into the `.Editor` assembly.
@@ -163,15 +163,17 @@ Under 300 lines is the ceiling. Over 500 and you are fighting your own config.
 - Targets Windows and Linux standalone (see `includePlatforms` in the asmdefs)
 
 ### Layout
-Five assemblies, each `Runtime` plus an optional `Editor`, namespace mirroring the assembly:
+Seven assemblies, each `Runtime` plus an optional `Editor`, namespace mirroring the assembly:
 
-- `Assets/Frauma.Core/` — shared utilities: `StateMachine`, `SingletonBase`, `Extensions`, `FraumaDebug`, `RuntimeProfiler`, editor toolbar tools
+- `Assets/Frauma.Core/` — shared utilities: `StateMachine`, `SingletonBase`, `Extensions`, `FraumaDebug`, editor toolbar tools
 - `Assets/Frauma.Swarm/` — boid/flocking simulation: `SwarmManager`, `Boid`, `Fly` and its `FlyStates`, `FishManager`, VAT. Being extracted into a reusable library (`Docs/Swarm_Library_Extraction_Plan.md`)
 - `Assets/Frauma.Sinek/` — the game: managers, affectors, entities, environment, spline logic, UI states, plus all art assets
 - `Assets/Frauma.UI/` — reusable UI widgets
+- `Assets/Frauma.Dev/` — git submodule (`Frauma/Frauma.Dev`): `RuntimeProfiler` and the in-game `DevConsole`
+- `Assets/Frauma.Lux/` — git submodule (`Frauma/Frauma.Lux`): URP lighting (`FakeVolumetric`, `FakeFog`) and shaders. Commit and push submodule changes inside the submodule first, then the new pointer in the main repo. Their docs live in their own `Docs~/docs.xml`
 - `Assets/Frauma.Research/` — thesis research tools built on the game: the swarm feel study (`SwarmFeelSession`, `SwarmFeelCheck`, HUD) and its test scene, the swarm and VAT benchmarks (`SwarmBenchmark`, `VATBenchmark`) with their scenes and build profile, plus the Python tools and papers in `~` folders Unity skips (`Benchmarks~`, `SwarmFeel~`, `Thesis~`). A separate local-only git repo, ignored by the main one: commit research changes from inside this folder, and never reference it from Core, Swarm, Sinek or UI.
 
-Scripts live under `<Assembly>/Scripts/Runtime|Editor/` (Core omits the `Scripts/` level). Art lives in sibling folders of `Frauma.Sinek/` and `Frauma.Swarm/`.
+Scripts live under `<Assembly>/Scripts/Runtime|Editor/` (Core, Dev and Lux omit the `Scripts/` level). Art lives in sibling folders of `Frauma.Sinek/` and `Frauma.Swarm/`.
 
 ### Do not modify
 `Library/`, `Temp/`, `Logs/`, `Builds/`, `ProfilerCaptures/`, `UserSettings/`, `*.csproj`, `*.slnx`, `Assets/TextMesh Pro/`, `Packages/` (edit through the Package Manager).

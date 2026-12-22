@@ -1,4 +1,5 @@
 using UnityEngine;
+using Frauma.Dev;
 using Frauma.Sinek;
 using System;
 using System.Collections;
@@ -58,7 +59,7 @@ namespace Frauma.Sinek {
 			}
 			HandleAnimator();
 
-			var spacePressed = UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame;
+			var spacePressed = !DevConsole.IsOpen && UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame;
 			if (spacePressed) {
 				animator.enabled = false;
 				foreach (var rb in allRb) {
@@ -96,7 +97,7 @@ namespace Frauma.Sinek {
 
 		private void PollInput() {
 			input = InputSystemManager.Instance.Move?.ReadValue<Vector2>() ?? Vector2.zero;
-			shiftPressed = UnityEngine.InputSystem.Keyboard.current.shiftKey.isPressed;
+			shiftPressed = !DevConsole.IsOpen && UnityEngine.InputSystem.Keyboard.current.shiftKey.isPressed;
 		}
 
 		private void HandleAnimator() {

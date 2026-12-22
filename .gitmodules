@@ -1,0 +1,6 @@
+[submodule "Assets/Frauma.Dev"]
+	path = Assets/Frauma.Dev
+	url = https://github.com/Frauma/Frauma.Dev.git
+[submodule "Assets/Frauma.Lux"]
+	path = Assets/Frauma.Lux
+	url = https://github.com/Frauma/Frauma.Lux.git

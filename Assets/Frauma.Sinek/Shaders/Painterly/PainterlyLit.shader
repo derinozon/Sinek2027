@@ -8,14 +8,22 @@ Shader "Frauma/Painterly Lit"
 		[MainTexture] _BaseMap("Albedo", 2D) = "white" {}
 		[MainColor] _BaseColor("Color", Color) = (1,1,1,1)
 
-		[NoScaleOffset] _StrokeAtlas("Stroke Atlas", 2D) = "white" {}
-		_StrokeLength("Stroke Length (m)", Range(0.01, 1.0)) = 0.15
-		_StrokeWidth("Stroke Width (m)", Range(0.002, 0.3)) = 0.04
-		_StrokeOverhang("Overhang", Range(0.05, 1.0)) = 0.4
-		_StrokeCutoff("Dryness", Range(0.05, 0.95)) = 0.4
-		_StrokeTint("Brightness Variation", Range(0.0, 0.5)) = 0.1
-		_StrokeDepthBias("Depth Offset (m)", Range(0.0, 0.5)) = 0.05
-		_StrokeRedrawAngle("Redraw On Camera Move (degrees)", Range(0.0, 45.0)) = 0
+		[NoScaleOffset] _StrokeMap("Stroke Map", 2D) = "grey" {}
+		_StrokeSize("Stroke Map Size (m)", Range(0.05, 5.0)) = 0.8
+		_StrokeRelief("Paint Relief", Range(0.0, 1.5)) = 0.5
+		_StrokeTint("Brightness Variation", Range(0.0, 0.5)) = 0.12
+		_StrokeRedrawRate("Redraws Per Second", Range(0.0, 12.0)) = 0
+
+		_EdgeErosion("Rim Erosion (m)", Range(0.0, 0.3)) = 0.05
+		_EdgeOverhang("Overhang (m)", Range(0.0, 0.2)) = 0.03
+		_EdgeFlecks("Loose Flecks", Range(0.0, 1.0)) = 0.5
+		_EdgeTint("Outline Tint", Color) = (1,1,1,1)
+		_ShadowErosion("Shadow Erosion (m)", Range(0.0, 0.3)) = 0.08
+
+		_SketchAmount("Sketch Lines", Range(0.0, 1.0)) = 0.6
+		_SketchOffset("Sketch Line Offset (m)", Range(0.0, 0.2)) = 0.04
+		_SketchWidth("Sketch Line Width (m)", Range(0.0005, 0.02)) = 0.002
+		_SketchColor("Sketch Line Tint", Color) = (1,1,1,1)
 
 		_Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
 
@@ -115,7 +123,7 @@ Shader "Frauma/Painterly Lit"
 			// -------------------------------------
 			// Shader Stages
 			#pragma vertex LitPassVertex
-			#pragma fragment LitPassFragment
+			#pragma fragment PainterlyLitFragment
 
 			// -------------------------------------
 			// Material Keywords
@@ -179,12 +187,11 @@ Shader "Frauma/Painterly Lit"
 			#pragma multi_compile_instancing
 			#pragma instancing_options renderinglayer
 
-			#include "PainterlyInput.hlsl"
-			#include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+			#include "PainterlyLitPass.hlsl"
 			ENDHLSL
 		}
 
-		// Brush strokes along the outline, tucked behind the body
+		// Brush strokes, flecks and sketch lines past the outline
 		Pass
 		{
 			// Lightmode matches the ShaderPassName set in UniversalRenderPipeline.cs. SRPDefaultUnlit and passes with
@@ -348,8 +355,8 @@ Shader "Frauma/Painterly Lit"
 
 			// -------------------------------------
 			// Shader Stages
-			#pragma vertex ShadowPassVertex
-			#pragma fragment ShadowPassFragment
+			#pragma vertex PainterlyDepthVertex
+			#pragma fragment PainterlyDepthFragment
 
 			// -------------------------------------
 			// Material Keywords
@@ -374,6 +381,15 @@ Shader "Frauma/Painterly Lit"
 			// Includes
 			#include "PainterlyInput.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+			#define PAINTERLY_VERTEX ShadowPassVertex
+			#define PAINTERLY_SHADOW
+			#include "PainterlyDepth.hlsl"
+
+			half4 PainterlyDepthFragment(PainterlyVaryings input) : SV_Target
+			{
+				ClipPaint(input);
+				return ShadowPassFragment(input.lit);
+			}
 			ENDHLSL
 		}
 
@@ -396,8 +412,8 @@ Shader "Frauma/Painterly Lit"
 
 			// -------------------------------------
 			// Shader Stages
-			#pragma vertex DepthOnlyVertex
-			#pragma fragment DepthOnlyFragment
+			#pragma vertex PainterlyDepthVertex
+			#pragma fragment PainterlyDepthFragment
 
 			// -------------------------------------
 			// Material Keywords
@@ -416,6 +432,15 @@ Shader "Frauma/Painterly Lit"
 			// Includes
 			#include "PainterlyInput.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+			#define PAINTERLY_VERTEX DepthOnlyVertex
+			#define PAINTERLY_NEEDS_NORMAL
+			#include "PainterlyDepth.hlsl"
+
+			half PainterlyDepthFragment(PainterlyVaryings input) : SV_Target
+			{
+				ClipPaint(input);
+				return DepthOnlyFragment(input.lit);
+			}
 			ENDHLSL
 		}
 
@@ -437,8 +462,8 @@ Shader "Frauma/Painterly Lit"
 
 			// -------------------------------------
 			// Shader Stages
-			#pragma vertex DepthNormalsVertex
-			#pragma fragment DepthNormalsFragment
+			#pragma vertex PainterlyDepthVertex
+			#pragma fragment PainterlyDepthFragment
 
 			// -------------------------------------
 			// Material Keywords
@@ -466,6 +491,25 @@ Shader "Frauma/Painterly Lit"
 			// Includes
 			#include "PainterlyInput.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+			#define PAINTERLY_VERTEX DepthNormalsVertex
+			#define PAINTERLY_DEPTH_NORMALS
+			#include "PainterlyDepth.hlsl"
+
+			void PainterlyDepthFragment(
+				PainterlyVaryings input
+				, out half4 outNormalWS : SV_Target0
+			#ifdef _WRITE_RENDERING_LAYERS
+				, out uint outRenderingLayers : SV_Target1
+			#endif
+			)
+			{
+				ClipPaint(input);
+				DepthNormalsFragment(input.lit, outNormalWS
+			#ifdef _WRITE_RENDERING_LAYERS
+					, outRenderingLayers
+			#endif
+				);
+			}
 			ENDHLSL
 		}
 
@@ -515,6 +559,8 @@ Shader "Frauma/Painterly Lit"
 			Name "MotionVectors"
 			Tags { "LightMode" = "MotionVectors" }
 			ColorMask RG
+			// The worn rim is only cut out in the depth passes. Writing depth here would fill it in again.
+			ZWrite Off
 
 			HLSLPROGRAM
 			#pragma shader_feature_local _ALPHATEST_ON

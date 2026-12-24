@@ -9,14 +9,17 @@ namespace Frauma.Sinek.Editor {
 	public class PainterlyLitShaderGUI : BaseShaderGUI {
 		[Flags]
 		enum Section {
-			Strokes = 1 << 4
+			Strokes = 1 << 4,
+			Edge = 1 << 5,
+			Sketch = 1 << 6
 		}
 
-		static readonly GUIContent StrokesHeader = EditorGUIUtility.TrTextContent("Edge Strokes");
-		static readonly string[] StrokeProperties = {
-			"_StrokeLength", "_StrokeWidth", "_StrokeOverhang", "_StrokeCutoff",
-			"_StrokeTint", "_StrokeDepthBias", "_StrokeRedrawAngle"
-		};
+		static readonly GUIContent StrokesHeader = EditorGUIUtility.TrTextContent("Brush Strokes");
+		static readonly GUIContent EdgeHeader = EditorGUIUtility.TrTextContent("Edge Breakup");
+		static readonly GUIContent SketchHeader = EditorGUIUtility.TrTextContent("Sketch Lines");
+		static readonly string[] StrokeProperties = { "_StrokeSize", "_StrokeRelief", "_StrokeTint", "_StrokeRedrawRate" };
+		static readonly string[] EdgeProperties = { "_EdgeErosion", "_EdgeOverhang", "_EdgeFlecks", "_EdgeTint", "_ShadowErosion" };
+		static readonly string[] SketchProperties = { "_SketchAmount", "_SketchOffset", "_SketchWidth", "_SketchColor" };
 
 		MaterialProperty[] properties;
 		LitGUI.LitProperties litProperties;
@@ -33,6 +36,8 @@ namespace Frauma.Sinek.Editor {
 
 		public override void FillAdditionalFoldouts(MaterialHeaderScopeList materialScopesList) {
 			materialScopesList.RegisterHeaderScope(StrokesHeader, Section.Strokes, DrawStrokes);
+			materialScopesList.RegisterHeaderScope(EdgeHeader, Section.Edge, _ => DrawProperties(EdgeProperties));
+			materialScopesList.RegisterHeaderScope(SketchHeader, Section.Sketch, _ => DrawProperties(SketchProperties));
 		}
 
 		public override void DrawSurfaceInputs(Material material) {
@@ -49,9 +54,13 @@ namespace Frauma.Sinek.Editor {
 		}
 
 		void DrawStrokes(Material material) {
-			MaterialProperty atlas = FindProperty("_StrokeAtlas", properties);
-			materialEditor.TexturePropertySingleLine(new GUIContent(atlas.displayName), atlas);
-			foreach (string name in StrokeProperties) {
+			MaterialProperty strokeMap = FindProperty("_StrokeMap", properties);
+			materialEditor.TexturePropertySingleLine(new GUIContent(strokeMap.displayName), strokeMap);
+			DrawProperties(StrokeProperties);
+		}
+
+		void DrawProperties(string[] names) {
+			foreach (string name in names) {
 				MaterialProperty property = FindProperty(name, properties);
 				materialEditor.ShaderProperty(property, property.displayName);
 			}

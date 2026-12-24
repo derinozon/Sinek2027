@@ -1158,25 +1158,29 @@
 
   <member name="PainterlyLitShaderGUI">
     <summary>
-    Material inspector for <c>Frauma/Painterly Lit</c>: URP Lit's sections plus Edge Strokes.
+    Material inspector for <c>Frauma/Painterly Lit</c>: URP Lit's sections plus Brush Strokes, Edge Breakup
+    and Sketch Lines.
     </summary>
     <remarks>
-    <para><b>The shader.</b> The body renders exactly like URP Lit. A second pass runs a geometry
-    shader that lays strokes from the stroke atlas along the model's outline, lit and textured like
-    the surface they start from. They sit behind the body, so only the part past the outline shows.
-    Height and detail maps are not supported.</para>
-    <para><b>Finding the outline.</b> Strokes follow mesh edges. On rounded surfaces, edges shorter than
-    a stroke are painted along the outline instead of along the edge, and bend with it. On hard edges
-    every edge of a visible face gets strokes, and the body hides the ones that aren't on the outline.
-    Needs vertex normals. Alpha-clipped holes and transparent surfaces get no edge strokes of their
-    own.</para>
-    <para><b>Stroke Atlas.</b> Read from alpha. Expects the <c>StrokesAtlas</c> layout: eight rows, with
-    columns starting at 0, 1/8, 1/4 and 1/2 of the width.</para>
-    <para><b>Overhang.</b> The share of Stroke Width that may stick out past the outline.</para>
-    <para><b>Depth Offset.</b> How far behind the surface the strokes sit, in metres. Raise it if strokes
-    show up on top of the model; lower it if they vanish where the model is close to a wall.</para>
-    <para><b>Redraw On Camera Move.</b> At 0 each mesh edge always keeps the same strokes. Above 0 the
-    strokes are reshuffled each time the view direction turns by about that many degrees.</para>
+    <para><b>The shader.</b> URP Lit whose lighting, rim, outline and shadow edge are broken up by one tiling
+    stroke map. The body pass wears its own rim away; a second pass adds overhanging strokes, loose flecks
+    and sketch lines past the outline with a geometry shader. All lengths are in metres, so small props need
+    smaller values. Height and detail maps are not supported.</para>
+    <para><b>Stroke Map.</b> Baked from <c>StrokesAtlas</c> by painting its strokes over each other. Red is
+    paint height (paint order plus bristles), evenly distributed so that cutting it at t keeps 1 - t of the
+    area as whole strokes. Green and blue are the paint's slope, alpha a random value per stroke. Must be
+    imported as linear and repeating.</para>
+    <para><b>Rim Erosion</b> works where the surface curves away from the camera. Flat faces have no rim, so
+    hard-edged models only get the strokes that overhang. <b>Shadow Erosion</b> does the same as seen from
+    the light.</para>
+    <para><b>Overhang</b> is how far strokes may stick out. <b>Loose Flecks</b> reach twice as far, thinning
+    out on the way. Both grow from triangles facing away from the camera, so open meshes such as planes
+    and stroke cards get none, or get them in the wrong place.</para>
+    <para><b>Paint Relief</b> tilts the lighting per stroke. <b>Redraws Per Second</b> jumps to a new part of
+    the stroke map that many times a second; 0 keeps the strokes still.</para>
+    <para><b>Sketch Lines</b> are thin broken lines floating around the outline, 0 turns them off.</para>
+    <para><b>Skinned meshes.</b> The strokes are fixed to the object, not the skin, so they slide over parts
+    that deform.</para>
     </remarks>
   </member>
 
